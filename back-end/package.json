@@ -1,0 +1,23 @@
+{
+  "name": "doe-se-backend",
+  "version": "1.0.0",
+  "description": "API do Doe-se",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "security:refresh-env": "node scripts/renovarConfiguracaoSegura.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.2",
+    "mysql2": "^3.14.4",
+    "nodemailer": "^10.1.0",
+    "sharp": "^0.35.5",
+    "socket.io": "^4.8.4"
+  }
+}

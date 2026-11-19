@@ -1,0 +1,328 @@
+/* =========================================================
+   DOE-SE | Catálogo de itens
+   Estilos exclusivos de itens.html, separados do CSS global.
+   ========================================================= */
+
+.catalogo-page-body {
+    --catalogo-fundo: var(--ds-fundo);
+    --catalogo-superficie: var(--ds-superficie);
+    --catalogo-borda: var(--ds-borda);
+    --catalogo-texto-secundario: #5A4C3E;
+    background: var(--catalogo-fundo);
+}
+
+.catalogo-page-body .container.catalogo-page {
+    max-width: none;
+    margin-top: 128px;
+    padding-bottom: 0;
+}
+.catalogo-page-body .page-breadcrumb { margin-bottom: 18px; }
+.catalogo-page-body .page-breadcrumb a:hover { color: var(--laranja-cta); }
+
+/* Introdução do catálogo */
+.catalogo-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    padding: clamp(24px, 3vw, 36px);
+    margin-bottom: 20px;
+    background: var(--ds-oliva-claro);
+    border: 1px solid var(--ds-oliva-medio);
+    border-radius: 16px;
+}
+.catalogo-intro-texto { max-width: 690px; }
+.catalogo-intro .eyebrow {
+    margin-bottom: 8px;
+    color: #843608;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+.catalogo-intro h1 {
+    margin: 0 0 8px;
+    font-size: var(--texto-h1);
+    letter-spacing: -.04em;
+}
+.catalogo-intro-texto > p:last-child {
+    color: var(--catalogo-texto-secundario);
+    font-size: 16px;
+}
+.catalogo-intro .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 11px 20px;
+    border: 1px solid var(--laranja-publicar);
+    border-radius: 10px;
+    background: var(--laranja-publicar);
+    color: #2F2A24;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.catalogo-intro .btn:hover {
+    border-color: var(--laranja-publicar-hover);
+    background: var(--laranja-publicar-hover);
+    color: #2F2A24;
+    transform: translateY(-1px);
+}
+
+/* Estrutura principal */
+/* minmax(0, 1fr) deixa a área de resultados encolher sem ser alargada pelos textos dos cards. */
+.catalogo-layout {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 26px;
+    align-items: start;
+}
+.catalogo-filtros {
+    width: 264px;
+    background: var(--catalogo-superficie);
+    border: 1px solid var(--catalogo-borda);
+    border-radius: 15px;
+}
+/* O details fechado ocupa menos largura e devolve esse espaço para a listagem. */
+.catalogo-filtros:not([open]) { width: 126px; }
+.filtro-titulo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 50px;
+    padding: 12px 16px;
+    color: var(--texto);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+}
+.filtro-titulo::-webkit-details-marker { display: none; }
+.filtro-titulo:focus-visible { outline: 2px solid #a74208; outline-offset: -3px; border-radius: 14px; }
+.filtro-seta { flex: 0 0 16px; width: 16px; height: 16px; transition: transform 250ms cubic-bezier(.22, 1, .36, 1); }
+.catalogo-filtros[open] .filtro-seta { transform: scaleY(-1); }
+.filtros-ativos { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 4px; border-radius: 50%; background: var(--ds-oliva-claro); color: var(--ds-oliva-escuro); font-size: 12px; }
+.catalogo-filtros-conteudo { padding: 0 20px 20px; }
+.filtro-limpar { display: flex; justify-content: flex-end; padding: 0 0 14px; margin-bottom: 16px; border-bottom: 1px solid #eee8df; }
+.filtro-limpar a {
+    color: #a63c06;
+    font-size: 13px;
+    font-weight: 700;
+    text-underline-offset: 3px;
+}
+.filtro-limpar a:hover { color: var(--laranja-cta); }
+.catalogo-filtros .filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.catalogo-filtros label {
+    color: #39342f;
+    font-size: 13px;
+    font-weight: 700;
+}
+.catalogo-filtros .input {
+    min-height: 46px;
+    margin: 7px 0 17px;
+    padding: 11px 12px;
+    background: #fff;
+    border: 1px solid #ddd5ca;
+    border-radius: 9px;
+    color: var(--texto);
+    font-size: 14px;
+}
+.catalogo-filtros .input::placeholder { color: #8b8379; }
+.catalogo-filtros .input:focus {
+    border-color: var(--laranja-cta);
+    box-shadow: 0 0 0 3px #ef5b0c18;
+}
+.catalogo-filtros .btn {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 1px;
+}
+
+/* Resultados, contador e ordenação */
+.catalogo-resultados { min-width: 0; }
+.catalogo-resultados-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 10px;
+}
+.catalogo-contagem-texto {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    color: var(--catalogo-texto-secundario);
+    font-size: 14px;
+}
+.catalogo-contagem {
+    display: inline-flex;
+    align-items: center;
+    min-height: 25px;
+    padding: 3px 9px;
+    border: 1px solid #b7bea4;
+    border-radius: 999px;
+    color: #3f4b37;
+    background: #e7eadb;
+    font-size: 12px;
+    white-space: nowrap;
+}
+.catalogo-resultados-topo label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #524c44;
+    font-size: 13px;
+    white-space: nowrap;
+}
+.catalogo-resultados-topo .input {
+    width: 190px;
+    min-height: 44px;
+    margin: 0;
+    padding: 9px 12px;
+    border: 1px solid #ddd5ca;
+    border-radius: 9px;
+    background: #fff;
+}
+
+/* Cards: fotos reais em destaque e metadados bem separados. */
+.catalogo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 16px;
+}
+.catalogo-card {
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--catalogo-superficie);
+    border: 1px solid var(--catalogo-borda);
+    border-radius: 13px;
+    box-shadow: 0 2px 8px #33271905;
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.catalogo-card:hover {
+    transform: translateY(-2px);
+    border-color: #dfcbb7;
+    box-shadow: 0 9px 22px #3327190e;
+}
+.catalogo-card-imagem {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: #f1eee8;
+}
+.catalogo-card .catalogo-card-imagem img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    object-fit: cover;
+    transition: transform .25s ease;
+}
+.catalogo-card:hover .catalogo-card-imagem img { transform: scale(1.025); }
+.catalogo-card-conteudo { padding: 14px 15px 16px; }
+.catalogo-categoria {
+    margin-bottom: 4px;
+    color: #b7440a;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .055em;
+    text-transform: uppercase;
+}
+.catalogo-card h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+.catalogo-card h3 a { color: inherit; text-decoration: none; }
+.catalogo-card h3 a:hover { color: #a63c06; text-decoration: underline; text-underline-offset: 3px; }
+.catalogo-card .catalogo-localizacao,
+.catalogo-card .distancia-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 1.45;
+}
+.catalogo-card .catalogo-localizacao ion-icon,
+.catalogo-card .distancia-item ion-icon {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    font-size: 14px;
+}
+.catalogo-card .catalogo-localizacao { color: var(--catalogo-texto-secundario); }
+.catalogo-card .distancia-item { color: #356945; font-weight: 600; }
+
+/* Estados vazios e erros */
+.catalogo-vazio {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 36px;
+    background: #fff;
+    border: 1px dashed #d9cfc1;
+    border-radius: 14px;
+}
+.catalogo-vazio > ion-icon { color: #b85a26; font-size: 30px; }
+.catalogo-vazio h2 { font-size: 21px; }
+.catalogo-vazio p { max-width: 520px; color: var(--catalogo-texto-secundario); }
+.catalogo-vazio .btn { margin-top: 4px; }
+
+/* Responsividade */
+@media (max-width: 1120px) {
+    .catalogo-layout { gap: 20px; }
+    .catalogo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Os filtros passam para cima dos resultados e mantêm a abertura nativa do details no celular. */
+@media (max-width: 760px) {
+    .catalogo-layout { grid-template-columns: 1fr; }
+    .catalogo-filtros, .catalogo-filtros:not([open]) { width: 100%; }
+    .catalogo-intro { align-items: flex-start; flex-direction: column; padding: 26px 23px; }
+    .catalogo-intro .btn { align-self: flex-start; }
+    .catalogo-resultados-topo { align-items: flex-start; flex-direction: column; }
+    .catalogo-resultados-topo label { display: grid; width: 100%; gap: 6px; }
+    .catalogo-resultados-topo .input { width: 100%; }
+}
+@media (max-width: 540px) {
+    .catalogo-page-body .container.catalogo-page { margin-top: 126px; }
+    .catalogo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .catalogo-card-conteudo { padding: 11px; }
+    .catalogo-card h3 { font-size: 14px; }
+    .catalogo-card .catalogo-localizacao,
+    .catalogo-card .distancia-item { font-size: 11px; }
+    .catalogo-intro h1 { font-size: 32px; }
+    .catalogo-vazio { padding: 24px; }
+}
+/* Em telas largas, a navegação ganha uma única linha e o catálogo pode ter quatro colunas. */
+@media (min-width: 1360px) {
+    .catalogo-page-body .container.catalogo-page { margin-top: 94px; }
+}
+@media (min-width: 1720px) {
+    .catalogo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .filtro-seta { transition: none; }
+    .catalogo-card, .catalogo-card .catalogo-card-imagem img { transition: none; }
+    .catalogo-card:hover, .catalogo-card:hover .catalogo-card-imagem img { transform: none; }
+    .catalogo-intro .btn { transition: none; }
+    .catalogo-intro .btn:hover { transform: none; }
+}

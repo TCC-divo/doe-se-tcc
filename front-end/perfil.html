@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha conta | Doe-se</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+<body>
+    <div id="nav"></div>
+    <main class="container"><p id="carregandoPerfil">Abrindo seu perfil...</p></main>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            renderNav();
+            if (!requireLogin()) return;
+
+            try {
+                const usuario = await api("/usuarios/perfil", {
+                    headers: authHeaders(false)
+                });
+                // Resolve o próprio ID pela API e substitui esta página no histórico para não repetir o redirecionamento ao voltar.
+                location.replace(`perfil-publico.html?id=${encodeURIComponent(usuario.id)}`);
+            } catch (erro) {
+                document.getElementById("carregandoPerfil").textContent = erro.message;
+            }
+        });
+    </script>
+</body>
+</html>

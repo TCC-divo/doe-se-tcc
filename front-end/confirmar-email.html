@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmar e-mail | Doe-se</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+<body class="auth-page auth-extra-page confirmar-email-page">
+    <div id="nav"></div>
+    <div class="auth-extra-main">
+    <main class="auth-card login">
+        <h1>Confirme seu e-mail</h1>
+        <p class="small">
+            Enviamos um código de seis números para o seu e-mail.
+        </p>
+
+        <form id="formConfirmarEmail">
+            <label for="emailConfirmacao">E-mail da conta</label>
+            <input
+                class="input"
+                id="emailConfirmacao"
+                type="email"
+                placeholder="Digite seu e-mail"
+                required
+            >
+
+            <label for="codigoConfirmacao">Código recebido</label>
+            <input
+                class="input"
+                id="codigoConfirmacao"
+                inputmode="numeric"
+                maxlength="6"
+                pattern="[0-9]{6}"
+                placeholder="Digite os 6 números"
+                required
+            >
+
+            <button type="submit" class="btn-login btn">
+                Confirmar e-mail
+            </button>
+
+            <button
+                id="botaoReenviarCodigo"
+                type="button"
+                class="btn secondary"
+            >
+                Reenviar código
+            </button>
+        </form>
+
+        <div id="msg"></div>
+
+        <div class="auth-actions">
+            <p><a href="login.html">← Voltar para entrar</a></p>
+        </div>
+    </main>
+
+    </div>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script>renderNav();</script>
+    <script>
+        const parametros = new URLSearchParams(location.search);
+        const campoEmail = document.getElementById('emailConfirmacao');
+        const campoCodigo = document.getElementById('codigoConfirmacao');
+        const msg = document.getElementById('msg');
+        const botaoReenviar = document.getElementById(
+            'botaoReenviarCodigo'
+        );
+
+        // O cadastro pode trazer o e-mail na URL; a confirmação ainda depende do código validado pelo backend.
+        campoEmail.value = parametros.get('email') || '';
+
+        document
+            .getElementById('formConfirmarEmail')
+            .addEventListener('submit', async evento => {
+                evento.preventDefault();
+
+                try {
+                    const resposta = await api('/usuarios/confirmar-email', {
+                        method: 'POST',
+                        headers: authHeaders(),
+                        body: JSON.stringify({
+                            email: campoEmail.value.trim(),
+                            codigo: campoCodigo.value.trim()
+                        })
+                    });
+
+                    msg.textContent = resposta.mensagem;
+                    msg.className = 'msg';
+
+                    window.setTimeout(() => {
+                        location.href = 'login.html';
+                    }, 1500);
+                } catch (erro) {
+                    msg.textContent = erro.message;
+                    msg.className = 'msg error';
+                }
+            });
+
+        // O servidor limita o reenvio e invalida os códigos pendentes antes de preparar um novo.
+        botaoReenviar.addEventListener('click', async () => {
+            try {
+                const resposta = await api(
+                    '/usuarios/reenviar-confirmacao-email',
+                    {
+                        method: 'POST',
+                        headers: authHeaders(),
+                        body: JSON.stringify({
+                            email: campoEmail.value.trim()
+                        })
+                    }
+                );
+
+                msg.textContent = resposta.mensagem;
+                msg.className = 'msg';
+            } catch (erro) {
+                msg.textContent = erro.message;
+                msg.className = 'msg error';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Item | Doe-se</title>
+  <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+<body class="topbar-padrao">
+  <div id="nav"></div>
+
+  <main class="container">
+    <!-- item() monta anúncio, galeria e perguntas neste contêiner depois de consultar /itens/:id. -->
+    <section id="item" class="detail">
+      Carregando...
+    </section>
+  </main>
+
+  <!-- O mesmo diálogo atende todos os comentários; o JavaScript guarda qual ID será enviado na denúncia. -->
+  <dialog id="denunciaComentarioDialog" class="denuncia-dialog" aria-labelledby="tituloDenunciaComentario">
+    <div class="item-denuncia-form-cabecalho">
+      <h2 id="tituloDenunciaComentario">Denunciar comentário</h2>
+      <button id="fecharDenunciaComentario" class="item-denuncia-fechar" type="button" aria-label="Fechar denúncia">&times;</button>
+    </div>
+    <p id="instrucaoDenunciaComentario" class="denuncia-instrucao">Escolha um motivo e descreva o ocorrido para a equipe analisar.</p>
+    <form id="formDenunciaComentario">
+      <label for="tipoDenunciaComentario">Motivo</label>
+      <select id="tipoDenunciaComentario" class="input" name="tipo" required autofocus>
+        <option value="">Selecione um motivo</option>
+        <option value="conteúdo inadequado">Conteúdo inadequado</option>
+        <option value="violação de dados">Violação de dados</option>
+        <option value="pratica de coerção">Prática de coerção</option>
+      </select>
+      <label for="motivoDenunciaComentario">Descreva o ocorrido</label>
+      <textarea id="motivoDenunciaComentario" class="input" name="motivo" maxlength="1000" required></textarea>
+      <button class="btn danger" type="submit">Enviar denúncia</button>
+    </form>
+    <p id="statusDenunciaComentario" class="denuncia-status" role="status"></p>
+  </dialog>
+
+    <script src="config.js"></script>
+    <script src="script.js?v=20261117-solicitacao"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      renderNav();
+      configurarDenunciaComentario();
+      item();
+    });
+  </script>
+</body>
+</html>

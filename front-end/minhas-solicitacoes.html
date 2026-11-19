@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Minhas solicitações | Doe-se</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+<body class="minhas-solicitacoes-page">
+    <div id="nav"></div>
+
+    <main class="container minhas-solicitacoes-main">
+        <header class="pedidos-cabecalho">
+            <div>
+                <p class="eyebrow">MINHA ATIVIDADE</p>
+                <h1>Minhas solicitações</h1>
+                <p>Acompanhe os itens que você pediu e combine a retirada quando seu pedido for aceito.</p>
+            </div>
+            <a class="btn secondary" href="itens.html">Explorar doações <span aria-hidden="true">→</span></a>
+        </header>
+        <nav class="pedidos-abas" aria-label="Seções de solicitações">
+            <a href="minhas-solicitacoes.html" aria-current="page">Enviadas</a>
+            <a href="solicitacoes.html">Recebidas</a>
+        </nav>
+        <!-- Os pedidos vêm de /solicitacoes/minhas; script.js também cria a lista recebida ao alternar as abas. -->
+        <div id="listaMinhasSolicitacoes" class="pedidos-lista" aria-live="polite">
+            <p class="pedidos-estado">Carregando solicitações…</p>
+        </div>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+
+    <script>
+        renderNav();
+
+        if (requireLogin()) {
+            carregarMinhasSolicitacoes();
+        }
+    </script>
+</body>
+</html>

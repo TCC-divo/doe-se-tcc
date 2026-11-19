@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+    <title>Solicitações recebidas | Doe-se</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+<body class="solicitacoes-page topbar-padrao">
+    <div id="nav"></div>
+
+    <main class="container minhas-solicitacoes-main">
+        <header class="pedidos-cabecalho">
+            <div>
+                <p class="eyebrow">MINHA ATIVIDADE</p>
+                <h1>Solicitações recebidas</h1>
+                <p>Veja quem se interessou pelas suas doações e combine a retirada pelo chat.</p>
+            </div>
+        </header>
+
+        <nav class="pedidos-abas" aria-label="Seções de solicitações">
+            <a href="minhas-solicitacoes.html">Enviadas</a>
+            <a href="solicitacoes.html" aria-current="page">Recebidas</a>
+        </nav>
+
+        <!-- /solicitacoes/recebidas traz pedidos dos itens da conta; aceitar usa o ID de conversa confirmado pela API para abrir o chat. -->
+        <div id="listaSolicitacoes" class="pedidos-lista" aria-live="polite">
+            <p class="pedidos-estado">Carregando solicitações…</p>
+        </div>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+
+    <script>
+        renderNav();
+
+        if (requireLogin()) {
+            carregarSolicitacoesRecebidas();
+        }
+    </script>
+</body>
+</html>

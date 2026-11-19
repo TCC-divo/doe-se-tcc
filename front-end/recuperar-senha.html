@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar senha | Doe-se</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+<body class="auth-page auth-extra-page recuperar-senha-page">
+    <div id="nav"></div>
+    <div class="auth-extra-main">
+    <main class="auth-card login">
+        <h1>Recuperar senha</h1>
+
+        <form id="formSolicitarCodigo">
+            <label for="emailRecuperacao">E-mail da conta</label>
+            <input
+                class="input"
+                id="emailRecuperacao"
+                type="email"
+                placeholder="Digite seu e-mail"
+                required
+            >
+            <button type="submit" class="btn-login btn">
+                Enviar código
+            </button>
+        </form>
+
+        <!-- A segunda etapa aparece após solicitar o código; e-mail, código e nova senha são enviados juntos na redefinição. -->
+        <form id="formRedefinirSenha" class="hidden">
+            <label for="codigoRecuperacao">Código recebido</label>
+            <input
+                class="input"
+                id="codigoRecuperacao"
+                inputmode="numeric"
+                maxlength="6"
+                placeholder="Digite os 6 números"
+                required
+            >
+
+            <label for="novaSenha">Nova senha</label>
+            <input
+                class="input"
+                id="novaSenha"
+                type="password"
+                minlength="8"
+                pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}"
+                title="Use ao menos 8 caracteres, uma letra maiúscula, uma minúscula e um número."
+                placeholder="Crie uma nova senha forte"
+                required
+            >
+            <p class="small">
+                Use ao menos 8 caracteres, uma letra maiúscula, uma minúscula e um número.
+            </p>
+
+            <button type="submit" class="btn-login btn">
+                Redefinir senha
+            </button>
+        </form>
+
+        <div id="msg"></div>
+
+        <div class="auth-actions">
+            <p><a href="login.html">← Voltar para entrar</a></p>
+        </div>
+    </main>
+
+    </div>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script>renderNav();</script>
+    <script>
+        const formSolicitarCodigo = document.getElementById(
+            'formSolicitarCodigo'
+        );
+        const formRedefinirSenha = document.getElementById(
+            'formRedefinirSenha'
+        );
+        const campoEmail = document.getElementById(
+            'emailRecuperacao'
+        );
+        const msg = document.getElementById('msg');
+
+        function mostrarMensagem(texto, erro = false) {
+            msg.textContent = texto;
+            msg.className = erro ? 'msg error' : 'msg';
+        }
+
+        formSolicitarCodigo.addEventListener('submit', async evento => {
+            evento.preventDefault();
+
+            try {
+                const resposta = await api('/usuarios/recuperar-senha', {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({
+                        email: campoEmail.value.trim()
+                    })
+                });
+
+                mostrarMensagem(resposta.mensagem);
+                // Mantém o mesmo e-mail nas duas etapas. A resposta genérica da API não confirma se existe uma conta cadastrada.
+                campoEmail.readOnly = true;
+                formSolicitarCodigo.classList.add('hidden');
+                formRedefinirSenha.classList.remove('hidden');
+                document.getElementById('codigoRecuperacao').focus();
+            } catch (erro) {
+                mostrarMensagem(erro.message, true);
+            }
+        });
+
+        formRedefinirSenha.addEventListener('submit', async evento => {
+            evento.preventDefault();
+
+            try {
+                const resposta = await api('/usuarios/redefinir-senha', {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({
+                        email: campoEmail.value.trim(),
+                        codigo: document.getElementById(
+                            'codigoRecuperacao'
+                        ).value.trim(),
+                        nova_senha: document.getElementById(
+                            'novaSenha'
+                        ).value
+                    })
+                });
+
+                avisar(resposta.mensagem, true);
+                location.href = 'login.html';
+            } catch (erro) {
+                mostrarMensagem(erro.message, true);
+            }
+        });
+    </script>
+</body>
+</html>

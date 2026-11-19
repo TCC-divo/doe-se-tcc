@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Doe-se</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+<body class="auth-page login-page">
+    <div id="nav"></div>
+    <div class="login-main">
+    <main class="auth-card login">
+        <h1>Entrar no Doe-se</h1>
+        <p class="auth-description" id="descricaoLogin">Acesse sua conta para acompanhar suas doações e encontrar novos itens.</p>
+        <form id="login">
+            <label for="email">E-mail ou nome de usuário</label>
+            <input class="input" id="email" name="email" type="text" autocomplete="username" placeholder="Digite seu e-mail ou nome de usuário" required>
+            <label for="senha">Senha</label>
+            <div class="campo-senha">
+                <input class="input" id="senha" name="senha" type="password" autocomplete="current-password" placeholder="Digite sua senha" required>
+                <button
+                    class="botao-mostrar-senha t-icon-swap"
+                    id="botaoMostrarSenhaLogin"
+                    type="button"
+                    aria-label="Mostrar senha"
+                    aria-pressed="false"
+                >
+                    <svg class="icone-olho icone-olho-aberto" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <svg class="icone-olho icone-olho-fechado" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M2 12s3.5-7 10-7c2.1 0 3.9.7 5.4 1.7M22 12s-3.5 7-10 7c-2.1 0-3.9-.7-5.4-1.7"></path>
+                        <path d="M3 3l18 18"></path>
+                    </svg>
+                </button>
+            </div>
+            <button type="submit" class="btn-login btn">Entrar</button>
+            <div id="msg" aria-live="polite"></div>
+        </form>
+        <div class="auth-actions">
+            <p><a href="recuperar-senha.html">Esqueci minha senha</a></p>
+            <p><a href="confirmar-email.html">Confirmar meu e-mail</a></p>
+            <p>Não possui cadastro? <a href="cadastrar.html">Criar conta</a></p>
+            <p class="auth-back-link"><a href="index.html">← Voltar para os itens</a></p>
+        </div>
+    </main>
+    </div>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script>renderNav();</script>
+    <script>
+        // Aceita somente os retornos internos previstos abaixo, evitando usar uma URL arbitrária recebida pela página.
+        const destinoSolicitado = new URLSearchParams(location.search).get('retorno') || '';
+        const vaiDoar = destinoSolicitado === 'cadastrar-item.html';
+        const vaiVoltarAoAnuncio = /^item\.html\?id=[1-9]\d*$/.test(destinoSolicitado);
+        const destinoAposLogin = vaiDoar || vaiVoltarAoAnuncio ? destinoSolicitado : 'index.html';
+        const descricaoLogin = document.getElementById('descricaoLogin');
+
+        if (vaiDoar) descricaoLogin.textContent = 'Entre na sua conta para publicar uma doação.';
+        if (vaiVoltarAoAnuncio) descricaoLogin.textContent = 'Entre na sua conta para continuar no anúncio.';
+
+        const campoSenhaLogin = document.getElementById('senha');
+        const botaoMostrarSenhaLogin = document.getElementById('botaoMostrarSenhaLogin');
+
+        botaoMostrarSenhaLogin.addEventListener('click', () => {
+            const senhaEstaVisivel = campoSenhaLogin.type === 'text';
+
+            campoSenhaLogin.type = senhaEstaVisivel ? 'password' : 'text';
+            botaoMostrarSenhaLogin.setAttribute(
+                'aria-label',
+                senhaEstaVisivel ? 'Mostrar senha' : 'Ocultar senha'
+            );
+            botaoMostrarSenhaLogin.setAttribute(
+                'aria-pressed',
+                String(!senhaEstaVisivel)
+            );
+            botaoMostrarSenhaLogin.classList.toggle(
+                'senha-visivel',
+                !senhaEstaVisivel
+            );
+        });
+
+        document.getElementById('login').onsubmit = async e => {
+            e.preventDefault();
+            const msg = document.getElementById('msg');
+            try {
+                const d = await api('/usuarios/login', {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({
+                        email: document.getElementById('email').value,
+                        senha: document.getElementById('senha').value
+                    })
+                });
+                if (
+                    typeof d.token !== 'string' ||
+                    !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(d.token)
+                ) {
+                    throw new Error('Não foi possível iniciar uma sessão segura. Tente entrar novamente.');
+                }
+                // Guarda o JWT e os dados básicos na sessão da aba, usados pelos auxiliares de autenticação em script.js.
+                sessionStorage.setItem('token', d.token);
+                sessionStorage.setItem('usuario', JSON.stringify(d.usuario));
+                avisar('Login realizado com sucesso!', true);
+                location.replace(destinoAposLogin);
+            } catch (x) {
+                msg.textContent = x.message;
+                msg.className = 'msg error';
+            }
+        };
+    </script>
+</body>
+</html>

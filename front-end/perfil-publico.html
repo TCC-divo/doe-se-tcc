@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil | Doe-se</title>
+    <link rel="stylesheet" href="style.css?v=perfil-acoes-1">
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+<body class="perfil-publico-page-body topbar-padrao">
+    <div id="nav"></div>
+
+    <main class="container">
+        <section id="perfilPublico" class="detail">
+            Carregando perfil...
+        </section>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            renderNav();
+
+            const container = document.getElementById(
+                "perfilPublico"
+            );
+            const usuarioId = Number(
+                new URLSearchParams(location.search).get("id")
+            );
+
+            if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
+                container.textContent = "Perfil inválido.";
+                return;
+            }
+
+            try {
+                const perfil = await api(
+                    `/usuarios/publico/${usuarioId}`
+                );
+                let usuarioLogado = {};
+
+                // confirma a sessão antes de usar os dados guardados no navegador
+                if (token()) {
+                    try {
+                        usuarioLogado = await api(
+                            "/usuarios/perfil",
+                            {
+                                headers: authHeaders(false)
+                            }
+                        );
+                    } catch (erro) {
+                        // Se a consulta do perfil autenticado falhar, limpa a sessão local e continua exibindo o perfil como visitante.
+                        sessionStorage.removeItem("token");
+                        sessionStorage.removeItem("usuario");
+                        renderNav();
+                    }
+                }
+                const ehProprioPerfil = String(usuarioLogado.id) === String(
+                    perfil.id
+                );
+
+                // No próprio perfil, a lista autenticada inclui todos os status; para visitantes, a API retorna somente os itens da vitrine.
+                const [itens, avaliacoes] = await Promise.all([
+                    api(
+                        ehProprioPerfil
+                            ? "/itens/meus"
+                            : `/itens/usuario/${usuarioId}`,
+                        ehProprioPerfil
+                            ? { headers: authHeaders(false) }
+                            : {}
+                    ),
+                    api(`/avaliacoes/usuario/${usuarioId}`)
+                ]);
+
+                let seguePerfil = false;
+
+                if (token() && !ehProprioPerfil) {
+                    const seguindo = await api(
+                        `/seguidores/${usuarioLogado.id}/seguindo`,
+                        {
+                            headers: authHeaders(false)
+                        }
+                    );
+
+                    seguePerfil = seguindo.some(
+                        usuario => String(usuario.id) === String(perfil.id)
+                    );
+                }
+
+                const media = Number(perfil.media_avaliacoes || 0);
+                const totalAvaliacoes = Number(
+                    perfil.total_avaliacoes || 0
+                );
+
+                container.innerHTML = `
+                    <div class="perfil-publico-cabecalho">
+                        <div class="avatar-publico-wrap">
+                        <div class="avatar-publico" aria-hidden="true">
+                            ${perfil.foto_perfil
+                                ? `<img src="${API}/uploads/${esc(perfil.foto_perfil)}" alt="">`
+                                : esc(perfil.nome.charAt(0).toUpperCase())
+                            }
+                        </div>
+                        ${ehProprioPerfil ? `<a class="avatar-editar" href="configuracoes.html" title="Alterar foto de perfil" aria-label="Alterar foto de perfil"><ion-icon name="camera-outline"></ion-icon></a>` : ''}
+                        </div>
+
+                        <div class="perfil-publico-info">
+                            <div class="perfil-nome-linha"><h1>${esc(perfil.nome)}</h1></div>
+                            <p class="perfil-handle">@${esc(perfil.username || ("usuario_" + perfil.id))}</p><div class="perfil-estatisticas">
+                                <span><strong>${Number(perfil.total_itens_disponiveis || 0)}</strong> itens disponíveis</span>
+                                <button type="button" class="perfil-contagem-conexoes" data-lista-conexoes="seguidores"><strong data-total-seguidores>${Number(perfil.total_seguidores || 0)}</strong> seguidores</button>
+                                <button type="button" class="perfil-contagem-conexoes" data-lista-conexoes="seguindo"><strong data-total-seguindo>—</strong> seguindo</button>
+                                <span><strong>${totalAvaliacoes > 0 ? media.toFixed(1) : "—"}</strong> ${totalAvaliacoes === 1 ? "avaliação" : "avaliações"} ${totalAvaliacoes > 0 ? `(${totalAvaliacoes})` : ""}</span>
+                            </div>
+                            <p class="perfil-regiao"><ion-icon name="location-outline" aria-hidden="true"></ion-icon><span>${esc(perfil.bairro)}, ${esc(perfil.cidade)} - ${esc(perfil.estado)}</span></p>
+                            <div class="perfil-bio-linha"><p class="perfil-biografia">${perfil.biografia ? esc(perfil.biografia) : ehProprioPerfil ? "Adicione uma biografia para se apresentar à comunidade." : "Este usuário ainda não adicionou uma biografia."}</p></div>
+                            <div class="perfil-cabecalho-acoes">
+                                ${ehProprioPerfil
+                                    ? `<a class="btn perfil-publicar" href="cadastrar-item.html"><ion-icon name="add-outline"></ion-icon> Publicar item</a><a class="btn secondary" href="configuracoes.html"><ion-icon name="create-outline"></ion-icon> Editar perfil</a>`
+                                    : token()
+                                        ? `<button id="botaoSeguir" class="btn ${seguePerfil ? "secondary" : ""}" type="button"><ion-icon name="${seguePerfil ? "person-remove-outline" : "person-add-outline"}"></ion-icon> ${seguePerfil ? "Deixar de seguir" : "Seguir"}</button>`
+                                        : `<p class="small perfil-entrar-seguir">Entre para seguir este perfil.</p>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    ${token() && !ehProprioPerfil
+                        ? `
+                            <button id="denunciarPerfil" class="denuncia-icone-botao" type="button" aria-label="Denunciar perfil" title="Denunciar perfil" aria-haspopup="dialog" aria-controls="denunciaPerfilDialog">${iconeNavegacao('bandeira')}</button>
+                            <dialog id="denunciaPerfilDialog" class="denuncia-dialog" aria-labelledby="tituloDenunciaPerfil">
+                                <div class="item-denuncia-form-cabecalho">
+                                    <h2 id="tituloDenunciaPerfil">${iconeNavegacao('bandeira')} Denunciar perfil</h2>
+                                    <button id="fecharDenunciaPerfil" type="button" class="item-denuncia-fechar" aria-label="Fechar denúncia">&times;</button>
+                                </div>
+                                <p class="denuncia-instrucao">Escolha um motivo e descreva o ocorrido para a equipe analisar.</p>
+                                <form id="formDenunciaUsuario">
+                                    <label for="tipoDenunciaUsuario">
+                                        Motivo
+                                    </label>
+                                    <select
+                                        class="input"
+                                        id="tipoDenunciaUsuario" name="tipo"
+                                        required
+                                    >
+                                        <option value="">
+                                            Selecione um motivo
+                                        </option>
+                                        <option value="não cumpriu o combinado">
+                                            Não cumpriu o combinado
+                                        </option>
+                                        <option value="violação de dados">
+                                            Violação de dados
+                                        </option>
+                                        <option value="pratica de coerção">
+                                            Prática de coerção
+                                        </option>
+                                        <option value="conteúdo inadequado">
+                                            Conteúdo inadequado
+                                        </option>
+                                    </select>
+
+                                    <label for="motivoDenunciaUsuario">
+                                        Descreva o ocorrido
+                                    </label>
+                                    <textarea
+                                        class="input"
+                                        id="motivoDenunciaUsuario" name="motivo"
+                                        maxlength="1000"
+                                        required
+                                    ></textarea>
+
+                                    <button
+                                        class="btn danger"
+                                        type="submit"
+                                    >
+                                        Enviar denúncia
+                                    </button>
+                                </form>
+                                <p class="denuncia-status" role="status"></p>
+                            </dialog>
+                        `
+                        : ""
+                    }
+
+                    <section class="perfil-itens-publicos">
+                        <h2>${ehProprioPerfil ? "Meus itens publicados" : "Itens disponíveis"}</h2>
+                        ${itens.length > 0
+                            ? `
+                                <div class="grid">
+                                    ${itens.map((item) => `
+                                        <article class="card perfil-item-card">
+                                            <img
+                                                src="${item.imagem
+                                                    ? `${API}/uploads/${item.imagem}`
+                                                    : "uploads/simbolo-doese-transparente.png"
+                                                }"
+                                                alt="${esc(item.titulo)}"
+                                            >
+                                            <div class="perfil-item-card-info">
+                                            <p class="perfil-item-categoria">${esc(item.categoria || "Sem categoria")}</p>
+                                            <h3>${esc(item.titulo)}</h3>
+                                            <p>${esc(item.cidade)}${item.bairro ? ` · ${esc(item.bairro)}` : ''}</p>
+                                            ${ehProprioPerfil
+                                                ? `
+                                                    <label class="label-status-item" for="statusItem${item.id}">
+                                                        Status
+                                                    </label>
+                                                    <select
+                                                        class="input seletor-status-item"
+                                                        id="statusItem${item.id}"
+                                                        data-status-anterior="${esc(item.status)}"
+                                                        onchange="mudarStatus(${item.id}, this.value, this)"
+                                                    >
+                                                        ${["Disponível", "Reservado", "Doado", "Cancelado"].map(status => `
+                                                            <option
+                                                                value="${status}"
+                                                                ${item.status === status ? "selected" : ""}
+                                                            >
+                                                                ${status}
+                                                            </option>
+                                                        `).join("")}
+                                                    </select>
+                                                `
+                                                : ""
+                                            }
+                                            <a class="btn" href="item.html?id=${item.id}">Ver item</a>
+                                            ${ehProprioPerfil
+                                                ? `
+                                                    <a
+                                                        class="btn secondary"
+                                                        href="editar-item.html?id=${item.id}"
+                                                    >
+                                                        Editar
+                                                    </a>
+                                                `
+                                                : ""
+                                            }
+                                            </div>
+                                        </article>
+                                    `).join("")}
+                                </div>
+                            `
+                            : ehProprioPerfil
+                                ? '<div class="perfil-vazio-acao"><p>Você ainda não publicou itens.</p><a class="btn" href="cadastrar-item.html">Publicar item</a></div>'
+                                : "<p>Este usuário não possui itens disponíveis no momento.</p>"
+                        }
+                    </section>
+
+                    <section class="perfil-avaliacoes-publicas">
+                        <h2>Avaliações recebidas</h2>
+                        ${avaliacoes.length > 0
+                            ? `
+                                <div class="lista-avaliacoes-publicas">
+                                    ${avaliacoes.map((avaliacao) => `
+                                        <article class="avaliacao-publica">
+                                            <p>
+                                                <b>${esc(avaliacao.nome_avaliador)}</b>
+                                                — <span class="avaliacao-estrelas">${"★".repeat(avaliacao.nota)}${"☆".repeat(5 - avaliacao.nota)}</span>
+                                            </p>
+                                            ${avaliacao.comentario ? `<p>${esc(avaliacao.comentario)}</p>` : ""}
+                                        </article>
+                                    `).join("")}
+                                </div>
+                            `
+                            : "<p>Este usuário ainda não recebeu avaliações.</p>"
+                        }
+                    </section>
+                `;
+
+                if (token()) {
+                    api(`/seguidores/${perfil.id}/seguindo`, { headers: authHeaders(false) })
+                        .then(pessoas => { container.querySelector('[data-total-seguindo]').textContent = String(pessoas.length); })
+                        .catch(() => { /* A lista informa o erro se for aberta. */ });
+                }
+
+                // O diálogo é criado fora do cabeçalho e reutilizado para seguidores e seguindo, carregando a lista somente ao abri-la.
+                const dialogoConexoes = document.createElement('dialog');
+                dialogoConexoes.className = 'perfil-conexoes-dialogo';
+                dialogoConexoes.setAttribute('aria-labelledby', 'tituloListaConexoes');
+                dialogoConexoes.innerHTML = `<div class="perfil-conexoes-dialogo-topo"><h2 id="tituloListaConexoes"></h2><button type="button" class="perfil-conexoes-fechar" aria-label="Fechar">×</button></div><div class="perfil-conexoes-dialogo-corpo"></div>`;
+                document.body.append(dialogoConexoes);
+                dialogoConexoes.querySelector('.perfil-conexoes-fechar').addEventListener('click', () => dialogoConexoes.close());
+                container.querySelectorAll('[data-lista-conexoes]').forEach(botao => {
+                    botao.addEventListener('click', async () => {
+                        const tipo = botao.dataset.listaConexoes;
+                        const corpo = dialogoConexoes.querySelector('.perfil-conexoes-dialogo-corpo');
+                        dialogoConexoes.querySelector('h2').textContent = tipo === 'seguidores' ? 'Seguidores' : 'Seguindo';
+                        corpo.replaceChildren();
+                        dialogoConexoes.showModal();
+                        if (!token()) {
+                            const aviso = document.createElement('p');
+                            aviso.textContent = 'Entre na sua conta para ver as conexões.';
+                            const entrar = document.createElement('a');
+                            entrar.className = 'btn'; entrar.href = urlLogin(`perfil-publico.html?id=${perfil.id}`); entrar.textContent = 'Entrar';
+                            corpo.append(aviso, entrar);
+                            return;
+                        }
+                        corpo.textContent = 'Carregando...';
+                        try {
+                            const pessoas = await api(`/seguidores/${perfil.id}/${tipo}`, { headers: authHeaders(false) });
+                            corpo.replaceChildren();
+                            if (!pessoas.length) {
+                                corpo.textContent = tipo === 'seguidores' ? 'Este perfil ainda não tem seguidores.' : 'Este perfil ainda não segue ninguém.';
+                                return;
+                            }
+                            const busca = document.createElement('input');
+                            busca.type = 'search'; busca.className = 'perfil-conexoes-pesquisa'; busca.placeholder = 'Pesquisar'; busca.setAttribute('aria-label', 'Pesquisar pessoas');
+                            const lista = document.createElement('ul'); lista.className = 'perfil-conexoes-lista';
+                            pessoas.forEach(pessoa => {
+                                const item = document.createElement('li');
+                                const link = document.createElement('a'); link.className = 'link-perfil-publico';
+                                link.href = `perfil-publico.html?id=${encodeURIComponent(pessoa.id)}`;
+                                link.innerHTML = `${avatarConexao(pessoa)}<span><strong>${esc(pessoa.nome)}</strong><small>@${esc(pessoa.username || ('usuario_' + pessoa.id))}</small></span>`;
+                                item.append(link);
+                                if (ehProprioPerfil) {
+                                    const acao = document.createElement('button');
+                                    acao.type = 'button'; acao.className = 'perfil-conexoes-acao';
+                                    acao.textContent = tipo === 'seguindo' ? 'Seguindo' : 'Remover';
+                                    acao.setAttribute('aria-label', `${tipo === 'seguindo' ? 'Deixar de seguir' : 'Remover seguidor'} ${pessoa.nome}`);
+                                    acao.addEventListener('click', async () => {
+                                        const pergunta = tipo === 'seguindo' ? `Deixar de seguir ${pessoa.nome}?` : `Remover ${pessoa.nome} dos seus seguidores?`;
+                                        if (!await confirmarAcao(pergunta)) return;
+                                        acao.disabled = true;
+                                        try {
+                                            const caminho = tipo === 'seguindo' ? `/seguidores/${pessoa.id}` : `/seguidores/${pessoa.id}/seguidores`;
+                                            await api(caminho, {method: 'DELETE', headers: authHeaders(false)});
+                                            item.remove();
+                                            const total = container.querySelector(tipo === 'seguindo' ? '[data-total-seguindo]' : '[data-total-seguidores]');
+                                            total.textContent = String(Math.max(0, Number(total.textContent) - 1));
+                                            if (!lista.children.length) {
+                                                corpo.textContent = tipo === 'seguindo' ? 'Este perfil ainda não segue ninguém.' : 'Este perfil ainda não tem seguidores.';
+                                            } else busca.dispatchEvent(new Event('input'));
+                                        } catch (erro) {
+                                            avisar(erro.message);
+                                            acao.disabled = false;
+                                        }
+                                    });
+                                    item.append(acao);
+                                }
+                                lista.append(item);
+                            });
+                            const vazio = document.createElement('p'); vazio.className = 'perfil-conexoes-vazio'; vazio.hidden = true; vazio.setAttribute('role', 'status'); vazio.textContent = 'Nenhuma pessoa encontrada.';
+                            // A pesquisa filtra os perfis já carregados no diálogo, sem consultar a API a cada tecla.
+                            busca.addEventListener('input', () => {
+                                const termo = busca.value.trim().toLocaleLowerCase('pt-BR');
+                                [...lista.children].forEach(item => { item.hidden = !item.textContent.toLocaleLowerCase('pt-BR').includes(termo); });
+                                vazio.hidden = [...lista.children].some(item => !item.hidden);
+                            });
+                            corpo.append(busca, lista, vazio);
+                        } catch (erro) {
+                            corpo.textContent = erro.message || 'Não foi possível carregar as conexões.';
+                        }
+                    });
+                });
+
+                const botaoSeguir = document.getElementById(
+                    "botaoSeguir"
+                );
+
+                botaoSeguir?.addEventListener("click", async () => {
+                    botaoSeguir.disabled = true;
+                    try {
+                        await api(
+                            `/seguidores/${perfil.id}`,
+                            {
+                                method: seguePerfil ? "DELETE" : "POST",
+                                headers: authHeaders(false)
+                            }
+                        );
+
+                        seguePerfil = !seguePerfil;
+                        const total = container.querySelector('[data-total-seguidores]');
+                        total.textContent = String(Math.max(0, Number(total.textContent) + (seguePerfil ? 1 : -1)));
+                        botaoSeguir.classList.toggle('secondary', seguePerfil);
+                        botaoSeguir.innerHTML = `<ion-icon name="${seguePerfil ? 'person-remove-outline' : 'person-add-outline'}"></ion-icon> ${seguePerfil ? 'Deixar de seguir' : 'Seguir'}`;
+                    } catch (erro) {
+                        avisar(erro.message);
+                    } finally {
+                        botaoSeguir.disabled = false;
+                    }
+                });
+
+                const denunciarPerfil = container.querySelector('#denunciarPerfil');
+                if (denunciarPerfil) {
+                    const painelDenuncia = container.querySelector('#denunciaPerfilDialog');
+                    container.querySelector('.perfil-publico-cabecalho').appendChild(denunciarPerfil);
+                    denunciarPerfil.addEventListener('click', () => {
+                        if (prepararFormularioDenuncia(painelDenuncia)) painelDenuncia.showModal();
+                    });
+                    painelDenuncia.querySelector('#fecharDenunciaPerfil').addEventListener('click', () => painelDenuncia.close());
+                }
+                document
+                    .getElementById("formDenunciaUsuario")
+                    ?.addEventListener("submit", evento =>
+                        enviarDenuncia(evento, 'usuario', perfil.id)
+                    );
+            } catch (erro) {
+                container.textContent = erro.message;
+            }
+        });
+    </script>
+</body>
+</html>

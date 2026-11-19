@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Explore doações de itens em bom estado e filtre por categoria, cidade e bairro no Doe-se.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doe-se | Itens</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="catalogo.css">
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+<body class="catalogo-page-body">
+  <div id="nav"></div>
+
+  <main class="container catalogo-page">
+    <nav class="page-breadcrumb" aria-label="Caminho da página"><a href="index.html">Início</a><ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon><span>Itens</span></nav>
+    <section class="catalogo-intro">
+      <div class="catalogo-intro-texto"><p class="eyebrow">Catálogo de doações</p><h1>Itens para doação</h1><p>Encontre algo que faça sentido para a sua rotina.</p></div>
+      <a class="btn secondary" href="cadastrar-item.html"><ion-icon name="add-outline"></ion-icon> Publicar item</a>
+    </section>
+
+    <div class="catalogo-layout">
+      <details class="catalogo-filtros">
+        <summary class="filtro-titulo">
+          <span>Filtros <span id="filtrosAtivos" class="filtros-ativos" hidden></span></span>
+          <svg class="filtro-seta" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+        </summary>
+        <div class="catalogo-filtros-conteudo">
+        <div class="filtro-limpar"><a href="itens.html">Limpar filtros</a></div>
+        <!-- catalogo.js recupera os valores da URL e monta categoria e subcategoria antes de gerar a nova busca. -->
+        <form id="filtros" class="filters">
+          <label for="filtroNome">Buscar item</label>
+          <input id="filtroNome" type="text" class="input" name="nome" placeholder="Ex.: cadeira, livro...">
+          <label for="categoria">Categoria</label>
+          <select class="input" id="categoria" disabled><option value="">Carregando categorias…</option></select>
+          <label for="subcategoria">Subcategoria</label>
+          <select class="input" id="subcategoria" disabled><option value="">Escolha a categoria primeiro</option></select>
+          <label for="filtroCidade">Cidade</label>
+          <input id="filtroCidade" type="text" class="input" name="cidade" placeholder="Cidade">
+          <label for="filtroBairro">Bairro</label>
+          <input id="filtroBairro" type="text" class="input" name="bairro" placeholder="Bairro">
+          <button type="submit" class="btn">Aplicar filtros</button>
+        </form>
+        </div>
+      </details>
+
+      <section class="catalogo-resultados" aria-live="polite">
+        <div class="catalogo-resultados-topo">
+          <p class="catalogo-contagem-texto">Itens disponíveis para você explorar <span id="contagemItens" class="catalogo-contagem" aria-live="polite"></span></p>
+          <label>Classificar por
+            <select id="ordenarItens" class="input"><option value="recentes">Mais recentes</option><option value="titulo">Nome: A–Z</option><option value="proximos">Distância aproximada</option></select>
+          </label>
+        </div>
+        <!-- A listagem e os estados de erro ou busca vazia são inseridos por listarItensCatalogo. -->
+        <div id="lista" class="grid catalogo-grid"></div>
+      </section>
+    </div>
+  </main>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script src="catalogo.js"></script>
+</body>
+</html>

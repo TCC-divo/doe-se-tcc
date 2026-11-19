@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Minhas conversas | Doe-se</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+    <link rel="stylesheet" href="conversas.css">
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+<body class="conversas-page topbar-padrao">
+    <div id="nav"></div>
+
+    <main class="container conversas-main">
+        <header class="conversas-cabecalho">
+            <p class="eyebrow">SUAS DOAÇÕES</p>
+            <h1>Minhas conversas</h1>
+            <p>Combine a retirada e acompanhe suas doações em um só lugar.</p>
+        </header>
+        <!-- carregarMinhasConversas preenche a lista; esta mesma página também pode ser aberta no iframe do chat flutuante. -->
+        <div id="listaConversas" class="conversas-lista" aria-label="Minhas conversas" aria-live="polite">
+            <p class="conversas-vazio">Carregando conversas...</p>
+        </div>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+
+    <script>
+        renderNav();
+
+        if (requireLogin()) {
+            carregarMinhasConversas();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item publicado | Doe-se</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+<body>
+    <div id="nav"></div>
+
+    <main class="container">
+        <section class="confirmacao-publicacao" aria-labelledby="tituloPublicacao">
+            <ion-icon
+                class="confirmacao-publicacao-icone"
+                name="checkmark-circle-outline"
+                aria-hidden="true"
+            ></ion-icon>
+            <h1 id="tituloPublicacao">Item publicado!</h1>
+            <p>Seu item já está disponível para outras pessoas encontrarem.</p>
+
+            <div class="confirmacao-publicacao-acoes">
+                <a class="btn" id="linkVerItem" href="index.html">
+                    Ver item publicado
+                </a>
+                <a class="btn secondary" id="linkMeuPerfil" href="perfil.html">
+                    Ir para meu perfil
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            renderNav();
+
+            // A publicação já ocorreu na página anterior; esta tela apenas usa o ID devolvido pela API para montar o link do anúncio.
+            const itemId = Number(
+                new URLSearchParams(location.search).get("id")
+            );
+
+            if (Number.isInteger(itemId) && itemId > 0) {
+                document.getElementById("linkVerItem").href =
+                    `item.html?id=${encodeURIComponent(itemId)}`;
+            }
+
+            const usuario = JSON.parse(
+                sessionStorage.getItem("usuario") || "{}"
+            );
+
+            if (Number(usuario.id) > 0) {
+                document.getElementById("linkMeuPerfil").href =
+                    `perfil-publico.html?id=${encodeURIComponent(usuario.id)}`;
+            }
+        });
+    </script>
+</body>
+</html>

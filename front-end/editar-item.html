@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Editar item | Doe-se</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+<body class="editar-item-page topbar-padrao">
+    <div id="nav"></div>
+
+    <main class="container editar-item-container">
+        <div class="editar-item-intro">
+            <span class="editar-item-eyebrow">MINHAS DOAÇÕES</span>
+            <h1>Editar item</h1>
+            <p>Atualize as informações para que sua doação encontre uma nova casa.</p>
+        </div>
+
+        <form id="formEditarItem" class="editar-item-form">
+            <section class="editar-secao" aria-labelledby="tituloInformacoesItem">
+                <div class="editar-secao-heading">
+                    <span class="editar-secao-numero">01</span>
+                    <div>
+                        <h2 id="tituloInformacoesItem">Informações do item</h2>
+                        <p>Conte um pouco sobre o que você está doando.</p>
+                    </div>
+                </div>
+                <div class="editar-campos-grid">
+                    <div class="editar-campo editar-campo-largo">
+                        <label for="titulo">Título do item</label>
+                        <input id="titulo" name="titulo" type="text" minlength="3" maxlength="150" placeholder="Ex.: Conjunto de quadros decorativos" required>
+                    </div>
+                    <div class="editar-campo editar-campo-largo">
+                        <label for="descricao">Descrição</label>
+                        <textarea id="descricao" name="descricao" minlength="10" maxlength="5000" rows="5" placeholder="Descreva o item, suas condições e outros detalhes importantes..." required></textarea>
+                        <span class="editar-ajuda">Inclua detalhes que ajudem a pessoa interessada.</span>
+                    </div>
+                    <div class="editar-campo">
+                        <label for="categoria">Categoria</label>
+                        <select id="categoria" required>
+                            <option value="">Carregando categorias...</option>
+                        </select>
+                    </div>
+                    <div class="editar-campo">
+                        <label for="subcategoria">Subcategoria</label>
+                        <select id="subcategoria" disabled>
+                            <option value="">Escolha a categoria primeiro</option>
+                        </select>
+                    </div>
+                    <div class="editar-campo">
+                        <label for="estado">Estado de conservação</label>
+                        <select id="estado" name="estado" required>
+                            <option value="Ótimo">Ótimo</option>
+                            <option value="Bom">Bom</option>
+                            <option value="Razoável">Razoável</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <section class="editar-secao" aria-labelledby="tituloImagensEdicao">
+                <div class="editar-secao-heading">
+                    <span class="editar-secao-numero">02</span>
+                    <div>
+                        <h2 id="tituloImagensEdicao">Fotos do item</h2>
+                        <p>Boas fotos ajudam a mostrar melhor sua doação.</p>
+                    </div>
+                </div>
+                <div class="gerenciar-imagens-edicao">
+                    <div class="editar-imagens-topo">
+                        <div>
+                            <h3>Imagens adicionadas</h3>
+                            <p class="small" id="quantidadeImagensEdicao"></p>
+                        </div>
+                        <span class="editar-limite-fotos">Até 5 fotos</span>
+                    </div>
+                    <!-- As fotos existentes são carregadas pelo script; adicionar e remover imagens usam requisições separadas do salvamento dos textos. -->
+                    <div id="imagensEdicao" class="imagens-edicao"></div>
+                    <div class="editar-upload">
+                        <div class="editar-upload-icone" aria-hidden="true">＋</div>
+                        <div class="editar-upload-conteudo">
+                            <label for="novasImagens">Adicionar novas fotos</label>
+                            <p class="small">JPG, PNG ou WEBP. Você pode selecionar mais de uma imagem.</p>
+                            <input id="novasImagens" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                        </div>
+                        <button class="btn secondary" id="botaoAdicionarImagens" type="button">Adicionar fotos</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="editar-secao" aria-labelledby="tituloLocalizacaoItem">
+                <div class="editar-secao-heading">
+                    <span class="editar-secao-numero">03</span>
+                    <div>
+                        <h2 id="tituloLocalizacaoItem">Localização</h2>
+                        <p>Ajude as pessoas da sua região a encontrar o item.</p>
+                    </div>
+                </div>
+                <div class="editar-campos-grid editar-localizacao-grid">
+                    <div class="editar-campo">
+                        <label for="cidade">Cidade</label>
+                        <input id="cidade" name="cidade" type="text" minlength="2" maxlength="100" placeholder="Sua cidade" required>
+                    </div>
+                    <div class="editar-campo editar-campo-estado-local">
+                        <label for="estadoLocal">Estado (UF)</label>
+                        <input id="estadoLocal" name="estado_local" type="text" maxlength="2" pattern="[A-Za-z]{2}" placeholder="SP" required>
+                    </div>
+                    <div class="editar-campo">
+                        <label for="bairro">Bairro</label>
+                        <input id="bairro" name="bairro" type="text" minlength="2" maxlength="100" placeholder="Seu bairro" required>
+                    </div>
+                </div>
+                <div class="editar-privacidade">
+                    <div class="editar-privacidade-icone" aria-hidden="true">⌖</div>
+                    <div class="editar-privacidade-conteudo">
+                        <strong>Sua privacidade é importante</strong>
+                        <p>A localização exata não é exibida. Somente uma faixa de distância é mostrada.</p>
+                        <!-- Sem marcar uma opção, a edição mantém as coordenadas anteriores; o JavaScript impede atualizar e remover ao mesmo tempo. -->
+                        <div class="editar-opcoes-localizacao">
+                            <label class="editar-checkbox"><input id="atualizarLocalizacao" type="checkbox"> Atualizar localização aproximada</label>
+                            <label class="editar-checkbox"><input id="removerLocalizacao" type="checkbox"> Não mostrar a distância aproximada</label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="editar-form-acoes">
+                <a class="editar-cancelar" href="perfil.html">Cancelar</a>
+                <button class="btn" type="submit">Salvar alterações <span aria-hidden="true">→</span></button>
+            </div>
+        </form>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+
+    <script>
+        renderNav();
+
+        if (requireLogin()) {
+            carregarEdicaoItem();
+        }
+    </script>
+</body>
+</html>

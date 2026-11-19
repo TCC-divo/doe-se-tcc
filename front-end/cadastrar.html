@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar | Doe-se</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+<body class="auth-page cadastro-page">
+    <div id="nav"></div>
+    <div class="cadastro-main">
+    <main class="auth-card cadastro">
+        <h1>Criar conta</h1>
+        <p class="auth-description">Crie seu cadastro para doar objetos e encontrar itens perto de você.</p>
+        <form id="cadastro">
+            <label for="usernameCadastro">Nome de usuário (@)</label>
+            <div class="username-campo"><span aria-hidden="true">@</span><input class="input" id="usernameCadastro" name="username" autocomplete="username" placeholder="seu.usuario" pattern="[A-Za-z0-9._]{3,30}" minlength="3" maxlength="30" required></div>
+            <label for="nomeCadastro">Nome completo</label>
+            <input class="input" id="nomeCadastro" name="nome" autocomplete="name" placeholder="Digite seu nome completo" required>
+            <label for="emailCadastro">E-mail</label>
+            <input class="input" id="emailCadastro" name="email" type="email" autocomplete="email" placeholder="Seu e-mail" required>
+            <div class="linha">
+                <div><label for="telefoneCadastro">Telefone</label><input class="input" id="telefoneCadastro" name="telefone" type="tel" autocomplete="tel" placeholder="(00) 00000-0000"></div>
+                <div><label for="cpfCadastro">CPF</label><input class="input" id="cpfCadastro" name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required></div>
+            </div>
+            <label for="senhaCadastro">Senha</label>
+            <div class="campo-senha">
+                <input
+                    class="input"
+                    id="senhaCadastro"
+                    name="senha"
+                    type="password"
+                    autocomplete="new-password"
+                    aria-describedby="senhaCadastroAjuda"
+                    minlength="8"
+                    pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}"
+                    title="Use ao menos 8 caracteres, uma letra maiúscula, uma minúscula e um número."
+                    placeholder="Crie uma senha forte"
+                    required
+                >
+                <button
+                    class="botao-mostrar-senha t-icon-swap"
+                    id="botaoSenhaCadastro"
+                    type="button"
+                    aria-label="Mostrar senha"
+                    aria-pressed="false"
+                >
+                    <svg
+                        class="icone-olho icone-olho-aberto"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <svg
+                        class="icone-olho icone-olho-fechado"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path d="M2 12s3.5-7 10-7c2.1 0 3.9.7 5.4 1.7M22 12s-3.5 7-10 7c-2.1 0-3.9-.7-5.4-1.7"></path>
+                        <path d="M3 3l18 18"></path>
+                    </svg>
+                </button>
+            </div>
+            <label for="confirmacaoSenhaCadastro">Confirme a senha</label>
+            <div class="campo-senha">
+                <input
+                    class="input"
+                    id="confirmacaoSenhaCadastro"
+                    name="confirmacao_senha"
+                    type="password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    placeholder="Digite a senha novamente"
+                    required
+                >
+                <button
+                    class="botao-mostrar-senha t-icon-swap"
+                    id="botaoConfirmacaoSenhaCadastro"
+                    type="button"
+                    aria-label="Mostrar confirmação de senha"
+                    aria-pressed="false"
+                >
+                    <svg
+                        class="icone-olho icone-olho-aberto"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <svg
+                        class="icone-olho icone-olho-fechado"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path d="M2 12s3.5-7 10-7c2.1 0 3.9.7 5.4 1.7M22 12s-3.5 7-10 7c-2.1 0-3.9-.7-5.4-1.7"></path>
+                        <path d="M3 3l18 18"></path>
+                    </svg>
+                </button>
+            </div>
+            <p class="small" id="senhaCadastroAjuda">
+                Use ao menos 8 caracteres, uma letra maiúscula, uma minúscula e um número.
+            </p>
+            <div class="linha">
+                <div><label for="cidadeCadastro">Cidade</label><input class="input" id="cidadeCadastro" name="cidade" autocomplete="address-level2" placeholder="Cidade" required></div>
+                <div><label for="estadoCadastro">Estado (UF)</label><input class="input" id="estadoCadastro" name="estado" maxlength="2" autocomplete="address-level1" placeholder="UF" required></div>
+            </div>
+            <div class="linha">
+                <div><label for="bairroCadastro">Bairro</label><input class="input" id="bairroCadastro" name="bairro" autocomplete="address-level3" placeholder="Bairro" required></div>
+            </div>
+            <button type="submit" class="btn-login btn">Criar conta</button>
+            <div id="msg" aria-live="polite"></div>
+        </form>
+        <div class="auth-actions">
+            <p>Já possui conta? <a href="login.html">Entrar</a></p>
+            <p class="auth-back-link"><a href="index.html">← Voltar para os itens</a></p>
+        </div>
+    </main>
+    </div>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script>renderNav();</script>
+    <script>
+        const formularioCadastro = document.getElementById('cadastro');
+        const senhaCadastro = document.getElementById('senhaCadastro');
+        const confirmacaoSenhaCadastro = document.getElementById(
+            'confirmacaoSenhaCadastro'
+        );
+
+        function configurarBotaoSenha(campo, botao) {
+            botao.addEventListener('click', () => {
+                const senhaEstaVisivel = campo.type === 'text';
+
+                campo.type = senhaEstaVisivel ? 'password' : 'text';
+                botao.setAttribute(
+                    'aria-label',
+                    senhaEstaVisivel ? 'Mostrar senha' : 'Ocultar senha'
+                );
+                botao.setAttribute(
+                    'aria-pressed',
+                    String(!senhaEstaVisivel)
+                );
+                botao.classList.toggle(
+                    'senha-visivel',
+                    !senhaEstaVisivel
+                );
+            });
+        }
+
+        // Integra a comparação das senhas à validação nativa do formulário, além da conferência feita no envio.
+        function validarConfirmacaoSenha() {
+            const senhasIguais =
+                senhaCadastro.value === confirmacaoSenhaCadastro.value;
+
+            confirmacaoSenhaCadastro.setCustomValidity(
+                senhasIguais ? '' : 'As senhas devem ser iguais.'
+            );
+        }
+
+        configurarBotaoSenha(
+            senhaCadastro,
+            document.getElementById('botaoSenhaCadastro')
+        );
+        configurarBotaoSenha(
+            confirmacaoSenhaCadastro,
+            document.getElementById('botaoConfirmacaoSenhaCadastro')
+        );
+
+        senhaCadastro.addEventListener('input', validarConfirmacaoSenha);
+        confirmacaoSenhaCadastro.addEventListener(
+            'input',
+            validarConfirmacaoSenha
+        );
+
+        formularioCadastro.onsubmit = async e => {
+            e.preventDefault();
+            const msg = document.getElementById('msg');
+            const obj = Object.fromEntries(new FormData(e.target));
+
+            validarConfirmacaoSenha();
+
+            if (obj.senha !== obj.confirmacao_senha) {
+                msg.textContent = 'As senhas devem ser iguais.';
+                msg.className = 'msg error';
+                confirmacaoSenhaCadastro.focus();
+                return;
+            }
+
+            // A confirmação é apenas da interface; a API recebe uma senha e encaminha o cadastro para a verificação de e-mail.
+            delete obj.confirmacao_senha;
+
+            try {
+                await api('/usuarios/cadastro', {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify(obj)
+                });
+
+                location.href = `confirmar-email.html?email=${encodeURIComponent(
+                    obj.email.trim()
+                )}`;
+            } catch (x) {
+                msg.textContent = x.message;
+                msg.className = 'msg error';
+            }
+        };
+    </script>
+</body>
+</html>

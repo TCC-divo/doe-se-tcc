@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suporte | Doe-se</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+<body class="faq-page-body">
+    <div id="nav"></div>
+    <main class="container suporte-page">
+        <nav class="page-breadcrumb" aria-label="Caminho da página">
+            <a href="index.html">Início</a>
+            <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+            <span>Suporte e dúvidas</span>
+        </nav>
+
+        <section class="suporte-intro" aria-labelledby="suporteTitulo">
+            <div class="suporte-intro-conteudo">
+                <p class="eyebrow">Central de ajuda</p>
+                <h1 id="suporteTitulo">Dúvidas sobre doações ou sua conta?</h1>
+                <p>Veja como publicar e procurar itens, responder solicitações e resolver problemas de acesso.</p>
+                <a class="btn" href="#contatarSuporte">
+                    <ion-icon name="mail-outline" aria-hidden="true"></ion-icon>
+                    Enviar mensagem ao suporte
+                </a>
+            </div>
+            <nav class="suporte-acessos" aria-label="Acessar um assunto">
+                <span>Encontre por assunto</span>
+                <a href="#suporteItens"><ion-icon name="gift-outline" aria-hidden="true"></ion-icon><span>Itens e anúncios</span><ion-icon class="suporte-acesso-seta" name="arrow-forward-outline" aria-hidden="true"></ion-icon></a>
+                <a href="#suporteContato"><ion-icon name="chatbubbles-outline" aria-hidden="true"></ion-icon><span>Contato entre pessoas</span><ion-icon class="suporte-acesso-seta" name="arrow-forward-outline" aria-hidden="true"></ion-icon></a>
+                <a href="#suporteConta"><ion-icon name="person-circle-outline" aria-hidden="true"></ion-icon><span>Conta e cuidado</span><ion-icon class="suporte-acesso-seta" name="arrow-forward-outline" aria-hidden="true"></ion-icon></a>
+            </nav>
+        </section>
+
+        <section class="suporte-grupo" aria-labelledby="suporteItens">
+            <div><h2 id="suporteItens">Itens e anúncios</h2></div>
+            <div class="suporte-perguntas">
+                <details><summary>Como publico um item?</summary><p>Entre na sua conta, abra “Publicar item” no menu do perfil e informe fotos, categoria, estado de conservação, descrição, cidade e bairro.</p></details>
+                <details><summary>Como encontro algo específico?</summary><p>Na página <a href="itens.html">Itens</a>, pesquise pelo nome ou filtre por categoria, cidade e bairro. Se você permitir acesso à localização, a distância aproximada aparece automaticamente.</p></details>
+                <details><summary>Posso editar ou retirar um anúncio?</summary><p>Sim. Abra o seu perfil, encontre o item publicado e use a opção de edição. Você também pode atualizar o status para disponível, reservado, doado ou cancelado.</p></details>
+            </div>
+        </section>
+
+        <section class="suporte-grupo" aria-labelledby="suporteContato">
+            <div><h2 id="suporteContato">Contato entre pessoas</h2></div>
+            <div class="suporte-perguntas">
+                <details><summary>Como demonstro interesse em um item?</summary><p>Abra o anúncio e envie uma solicitação com uma mensagem ao doador. O item não é reservado automaticamente: a conversa começa se o doador aceitar.</p></details>
+                <details><summary>Onde acompanho minhas solicitações?</summary><p>No menu da sua conta há “Minhas solicitações” para as que você enviou e “Solicitações recebidas” para os pedidos sobre os seus itens.</p></details>
+                <details><summary>Posso fazer perguntas públicas?</summary><p>Sim. Na página do item, publique uma pergunta nos comentários. A resposta do doador fica visível para outras pessoas interessadas.</p></details>
+                <details><summary>Como combinamos a retirada?</summary><p>Use a conversa privada para acertar o local e o horário. O anúncio mostra apenas cidade e bairro; não publique seu endereço completo nos comentários.</p></details>
+            </div>
+        </section>
+
+        <section class="suporte-grupo" aria-labelledby="suporteConta">
+            <div><h2 id="suporteConta">Conta e cuidado</h2></div>
+            <div class="suporte-perguntas">
+                <details><summary>Esqueci minha senha. E agora?</summary><p>Use <a href="recuperar-senha.html">Recuperar senha</a> na página de login. O link de redefinição será enviado ao e-mail cadastrado.</p></details>
+                <details><summary>Encontrei conteúdo inadequado. Como aviso?</summary><p>Use a opção de denúncia no item ou no perfil correspondente. A equipe poderá analisar o registro.</p></details>
+                <details><summary>Posso encerrar minha conta?</summary><p>Sim. Em <a href="configuracoes.html">Configurações do perfil</a> você pode sair ou solicitar a exclusão permanente da conta.</p></details>
+            </div>
+        </section>
+
+        <aside class="suporte-contato">
+            <ion-icon name="mail-outline" aria-hidden="true"></ion-icon>
+            <div><h2>Não encontrou a resposta?</h2><p>Escreva para <a href="mailto:doe.se.contato@gmail.com">doe.se.contato@gmail.com</a> contando o que aconteceu. Não envie sua senha por e-mail.</p></div>
+        </aside>
+        <section class="suporte-form-card" id="contatarSuporte" aria-labelledby="tituloFormularioSuporte">
+            <p class="eyebrow">FALE COM A EQUIPE</p><h2 id="tituloFormularioSuporte">Como podemos ajudar?</h2>
+            <p>Envie sua dúvida por aqui. A resposta será enviada ao seu e-mail. Não inclua senhas ou documentos.</p>
+            <!-- O evento de envio está em script.js: os campos viram JSON para /suporte, que valida os dados antes de enviar o e-mail. -->
+            <form id="formSuporte">
+                <label for="suporteNome">Seu nome</label><input class="input" id="suporteNome" name="nome" minlength="2" maxlength="100" autocomplete="name" required>
+                <label for="suporteEmail">Seu e-mail</label><input class="input" id="suporteEmail" type="email" name="email" maxlength="200" autocomplete="email" required>
+                <label for="suporteAssunto">Assunto</label><select class="input" id="suporteAssunto" name="assunto"><option>Minha conta</option><option>Publicação de itens</option><option>Doações e solicitações</option><option>Outro assunto</option></select>
+                <label for="suporteMensagem">Mensagem</label><textarea class="input" id="suporteMensagem" name="mensagem" minlength="10" maxlength="5000" required></textarea>
+                <button type="submit" class="btn">Enviar mensagem</button><p id="statusSuporte" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+    </main>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script>document.addEventListener('DOMContentLoaded', renderNav);</script>
+</body>
+</html>

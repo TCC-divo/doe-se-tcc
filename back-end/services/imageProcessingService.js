@@ -1,0 +1,31 @@
+const fs = require('fs');
+const path = require('path');
+const sharp = require('sharp');
+// Decodifica cada arquivo e gera um JPEG sem os metadados originais antes da moderação e da gravação no banco.
+async function limparMetadadosImagens(imagens = []) {
+    await Promise.all(imagens.map(async arquivo => {
+        const original = arquivo.path;
+        const destino = original + '.normalizada.jpg';
+        try {
+            const entrada = await fs.promises.readFile(original);
+            const imagem = sharp(entrada, { limitInputPixels: 40000000, animated: false });
+            const meta = await imagem.metadata();
+            if (!['jpeg', 'png', 'webp'].includes(meta.format)) throw new Error('Formato inválido');
+            const buffer = await imagem.rotate().flatten({ background: '#ffffff' }).jpeg({ quality: 90 }).toBuffer();
+            await fs.promises.writeFile(destino, buffer);
+            // Atualiza o objeto recebido do Multer para que moderação, persistência e limpeza usem o arquivo convertido.
+            arquivo.path = destino;
+            arquivo.filename = path.basename(destino);
+            arquivo.mimetype = 'image/jpeg';
+            arquivo.size = buffer.length;
+            await fs.promises.unlink(original);
+        } catch (causa) {
+            await fs.promises.unlink(destino).catch(() => {});
+            arquivo.path = original;
+            const erro = new Error('Não foi possível ler a imagem. Envie um JPG, PNG ou WEBP válido, de até 40 megapixels.');
+            erro.statusCode = 422; erro.cause = causa;
+            throw erro;
+        }
+    }));
+}
+module.exports = { limparMetadadosImagens };

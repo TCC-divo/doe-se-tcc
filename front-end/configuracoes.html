@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil | Doe-se</title>
+  <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+<body class="configuracoes-page-body topbar-padrao">
+  <div id="nav"></div>
+
+  <main class="container configuracoes-main">
+    <div class="form configuracoes-shell">
+      <div class="configuracoes-cabecalho">
+        <div class="configuracoes-titulo-grupo">
+          <span class="configuracoes-eyebrow">SUA CONTA</span>
+          <h1>Configurações do perfil</h1>
+          <p>Gerencie suas informações, conexões e segurança em um só lugar.</p>
+        </div>
+        <a class="btn secondary configuracoes-ver-perfil" id="linkMeuPerfilPublico" href="perfil-publico.html">
+          Ver meu perfil
+        </a>
+      </div>
+      <!-- Os formulários só são inseridos após carregar os dados da conta; seus eventos são ligados depois da renderização. -->
+      <div id="perfil" class="configuracoes-grid">Carregando...</div>
+    </div>
+  </main>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      renderNav();
+
+      if (!requireLogin()) return;
+
+      const usuarioSalvo = JSON.parse(
+        sessionStorage.getItem("usuario") || "{}"
+      );
+      const linkMeuPerfilPublico = document.getElementById(
+        "linkMeuPerfilPublico"
+      );
+
+      if (Number(usuarioSalvo.id) > 0) {
+        linkMeuPerfilPublico.href = `perfil-publico.html?id=${encodeURIComponent(usuarioSalvo.id)}`;
+      }
+
+      const perfilContainer = document.getElementById("perfil");
+
+      try {
+        const u = await api("/usuarios/perfil", {
+          headers: authHeaders(false)
+        });
+
+        const avaliacoes = await api(`/avaliacoes/usuario/${u.id}`, { headers: authHeaders(false) });
+
+        const media = Number(u.media_avaliacoes || 0);
+        const total = Number(u.total_avaliacoes || 0);
+
+        const resumoAvaliacoes = total > 0
+          ? `
+            <section class="config-card config-avaliacoes-card perfil-secao">
+              <div class="config-card-heading"><div><h2>Avaliações recebidas</h2><p>Veja o retorno da comunidade sobre suas doações.</p></div></div>
+              <p>
+                <b>${media.toFixed(1)} de 5</b>
+                (${total} ${total === 1 ? "avaliação" : "avaliações"})
+              </p>
+              <div>
+                ${avaliacoes.map((avaliacao) => `
+                  <article>
+                    <p><b>${esc(avaliacao.nome_avaliador)}</b> — ${"★".repeat(avaliacao.nota)}${"☆".repeat(5 - avaliacao.nota)}</p>
+                    ${avaliacao.comentario ? `<p>${esc(avaliacao.comentario)}</p>` : ""}
+                  </article>
+                `).join("")}
+              </div>
+            </section>
+          `
+          : `
+            <section class="config-card config-avaliacoes-card perfil-secao">
+              <div class="config-card-heading"><div><h2>Avaliações recebidas</h2><p>Veja o retorno da comunidade sobre suas doações.</p></div></div>
+              <p>Você ainda não recebeu avaliações.</p>
+            </section>
+          `;
+
+
+        const fotoPerfil = u.foto_perfil
+          ? `
+            <img
+              class="foto-perfil-atual"
+              src="${API}/uploads/${encodeURIComponent(u.foto_perfil)}"
+              alt="Foto de perfil de ${esc(u.nome)}"
+            >
+          `
+          : `
+            <div class="foto-perfil-sem-imagem" aria-hidden="true">
+              <ion-icon name="person-circle-outline"></ion-icon>
+            </div>
+          `;
+
+        // Monta os painéis com os dados autenticados. Textos da conta passam por esc antes de entrar no HTML.
+        perfilContainer.innerHTML = `
+          <section class="config-card perfil-secao perfil-foto-secao">
+            <div class="config-card-heading">
+              <div><h2>Foto de perfil</h2><p>Escolha uma imagem que ajude a comunidade a reconhecer você.</p></div>
+            </div>
+            <div class="perfil-foto-conteudo">
+              ${fotoPerfil}
+              <form id="formFotoPerfil">
+                <label for="fotoPerfil">Escolha uma imagem</label>
+                <input
+                  class="input"
+                  id="fotoPerfil"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  required
+                >
+                <p class="small config-ajuda-foto">
+                  JPG, JPEG, PNG ou WEBP, com no máximo 5 MB.
+                  A imagem passa por verificação de conteúdo antes de ser salva.
+                </p>
+                <button type="submit" class="btn">
+                  Atualizar foto
+                </button>
+                <div id="mensagemFotoPerfil"></div>
+              </form>
+            </div>
+          </section>
+          <section class="config-card config-resumo-conta">
+            <div class="config-card-heading">
+              <div><h2>Informações da conta</h2><p class="perfil-handle">@${esc(u.username || ("usuario_" + u.id))}</p><p>Confira os dados vinculados ao seu perfil.</p></div>
+            </div>
+            <dl class="config-dados-lista">
+              <div><dt>Nome</dt><dd>${esc(u.nome)}</dd></div>
+              <div><dt>E-mail</dt><dd>${esc(u.email)}</dd></div>
+              <div><dt>Telefone</dt><dd>${esc(u.telefone || "Não informado")}</dd></div>
+              <div><dt>Localização</dt><dd>${esc(u.cidade)}${u.estado ? ` - ${esc(u.estado)}` : ""}${u.bairro ? ` · ${esc(u.bairro)}` : ""}</dd></div>
+            </dl>
+          </section>
+          <section class="config-card perfil-secao config-editar-dados">
+            <div class="config-card-heading">
+              <div><h2>Editar dados do perfil</h2><p>Mantenha seus dados atualizados para facilitar as doações.</p></div>
+            </div>
+            <form id="formAtualizarPerfil">
+              <div class="config-campo">
+                <label for="nomePerfil">Nome</label>
+                <input
+                  class="input"
+                  id="nomePerfil"
+                  value="${esc(u.nome)}"
+                  minlength="3"
+                  required
+                >
+              </div>
+
+              <div class="config-campo">
+                <label for="usernamePerfil">Nome de usuário (@)</label>
+                <div class="username-campo"><span aria-hidden="true">@</span><input class="input" id="usernamePerfil" value="${esc(u.username || '')}" pattern="[A-Za-z0-9._]{3,30}" minlength="3" maxlength="30" required></div>
+              </div>
+
+              <div class="config-campo">
+                <label for="telefonePerfil">Telefone</label>
+                <input
+                  class="input"
+                  id="telefonePerfil"
+                  value="${esc(u.telefone || "")}"
+                >
+              </div>
+
+              <div class="linha config-campo-localizacao">
+                <div class="config-campo">
+                  <label for="cidadePerfil">Cidade</label>
+                  <input
+                    class="input"
+                    id="cidadePerfil"
+                    value="${esc(u.cidade)}"
+                    required
+                  >
+                </div>
+                <div class="config-campo">
+                  <label for="estadoPerfil">Estado</label>
+                  <input
+                    class="input"
+                    id="estadoPerfil"
+                    value="${esc(u.estado)}"
+                    maxlength="2"
+                    pattern="[A-Za-z]{2}"
+                    required
+                  >
+                </div>
+              </div>
+
+              <div class="config-campo">
+                <label for="bairroPerfil">Bairro</label>
+                <input
+                  class="input"
+                  id="bairroPerfil"
+                  value="${esc(u.bairro)}"
+                  required
+                >
+              </div>
+
+              <div class="config-campo config-campo-biografia">
+                <label for="biografiaPerfil">Biografia</label>
+                <textarea
+                  class="input"
+                  id="biografiaPerfil"
+                  maxlength="280"
+                  rows="3"
+                  placeholder="Conte um pouco sobre você"
+                >${esc(u.biografia || "")}</textarea>
+              </div>
+
+              <button type="submit" class="btn">
+                Salvar alterações
+              </button>
+              <div id="mensagemPerfil"></div>
+            </form>
+          </section>
+          <section id="enderecos" class="config-card" aria-labelledby="tituloEnderecos">
+            <div class="config-card-heading"><div><h2 id="tituloEnderecos">Locais de retirada</h2><p>Salve as regiões que você usa com frequência, como perto de casa ou do trabalho. Escolha uma como padrão se quiser.</p></div></div>
+            <div id="enderecosSalvos">Carregando locais…</div>
+          </section>
+          ${resumoAvaliacoes}
+          <section class="config-card config-senha-card">
+            <div class="config-card-heading"><div><h2>Alterar senha</h2><p>Use uma senha forte para manter sua conta segura.</p></div></div>
+            <form id="formAlterarSenha">
+              <label for="senhaAtual">Senha atual</label>
+              <input class="input" id="senhaAtual" type="password" required>
+
+              <label for="novaSenhaPerfil">Nova senha</label>
+              <input class="input" id="novaSenhaPerfil" type="password" minlength="8" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,}" title="Use ao menos 8 caracteres, uma letra maiúscula, uma minúscula e um número." required>
+
+              <label for="confirmacaoSenha">Confirme a nova senha</label>
+              <input class="input" id="confirmacaoSenha" type="password" minlength="8" required>
+
+              <p class="small">Use ao menos 8 caracteres, uma letra maiúscula, uma minúscula e um número.</p>
+              <button type="submit" class="btn">Alterar senha</button>
+              <div id="mensagemSenha"></div>
+            </form>
+          </section>
+
+          <section class="config-card config-sessao-card">
+            <div class="config-card-heading"><div><h2>Sessão</h2><p>Controle o acesso à sua conta neste dispositivo.</p></div></div>
+            <p class="small">Encerre sua sessão neste dispositivo quando terminar de usar sua conta.</p>
+            <button type="button" class="btn danger" id="botaoLogoutPerfil">Sair da conta</button>
+          </section>
+
+          <section class="config-card config-excluir-card">
+            <div class="config-card-heading"><div><h2>Excluir conta</h2><p>Esta ação é permanente.</p></div></div>
+            <p class="small">Esta ação remove sua conta, seus itens e seus dados do Doe-se permanentemente.</p>
+            <button type="button" class="btn danger" id="botaoExcluirConta">Excluir minha conta</button>
+            <div id="mensagemExcluirConta"></div>
+          </section>
+        `;
+        carregarEnderecosUI();
+        if (location.hash === "#enderecos") {
+          document.getElementById("enderecos").scrollIntoView({behavior: "instant", block: "start"});
+        }
+
+
+        document
+          .getElementById("botaoLogoutPerfil")
+          .addEventListener("click", logout);
+
+        document
+          .getElementById("botaoExcluirConta")
+          .addEventListener("click", async () => {
+            const confirmar = await confirmarAcao(
+              "Tem certeza que deseja excluir sua conta? Esta ação é irreversível."
+            );
+
+            if (!confirmar) return;
+
+            const botaoExcluir = document.getElementById(
+              "botaoExcluirConta"
+            );
+            const mensagemExcluir = document.getElementById(
+              "mensagemExcluirConta"
+            );
+
+            botaoExcluir.disabled = true;
+            mensagemExcluir.textContent = "Excluindo conta...";
+            mensagemExcluir.className = "msg";
+
+            try {
+              const resposta = await api("/usuarios/perfil", {
+                method: "DELETE",
+                headers: authHeaders(false)
+              });
+
+              sessionStorage.removeItem("token");
+              sessionStorage.removeItem("usuario");
+              avisar(resposta.mensagem, true);
+              window.location.href = "index.html";
+            } catch (erro) {
+              mensagemExcluir.textContent = erro.message;
+              mensagemExcluir.className = "msg error";
+              botaoExcluir.disabled = false;
+            }
+          });
+
+        document
+          .getElementById("formFotoPerfil")
+          .addEventListener("submit", async evento => {
+            evento.preventDefault();
+
+            const campoFoto = document.getElementById("fotoPerfil");
+            const mensagemFoto = document.getElementById(
+              "mensagemFotoPerfil"
+            );
+            const foto = campoFoto.files[0];
+
+            if (!foto) {
+              mensagemFoto.textContent =
+                "Escolha uma imagem para continuar.";
+              mensagemFoto.className = "msg error";
+              return;
+            }
+
+            if (foto.size > 5 * 1024 * 1024) {
+              mensagemFoto.textContent =
+                "A imagem deve ter no máximo 5 MB.";
+              mensagemFoto.className = "msg error";
+              return;
+            }
+
+            // A chave foto_perfil precisa corresponder ao upload.single definido nas rotas de usuário.
+            const dados = new FormData();
+            dados.append("foto_perfil", foto);
+
+            try {
+              const resposta = await api("/usuarios/perfil/foto", {
+                method: "PUT",
+                headers: authHeaders(false),
+                body: dados
+              });
+
+              const usuarioSalvo = JSON.parse(
+                sessionStorage.getItem("usuario") || "{}"
+              );
+
+              sessionStorage.setItem(
+                "usuario",
+                JSON.stringify({
+                  ...usuarioSalvo,
+                  foto_perfil: resposta.foto_perfil
+                })
+              );
+
+              mensagemFoto.textContent = resposta.mensagem;
+              mensagemFoto.className = "msg";
+              const imagem = document.createElement("img");
+              imagem.className = "foto-perfil-atual";
+              imagem.alt = `Foto de perfil de ${u.nome}`;
+              imagem.src = `${API}/uploads/${encodeURIComponent(resposta.foto_perfil)}`;
+              document.querySelector(".perfil-foto-conteudo :is(.foto-perfil-atual, .foto-perfil-sem-imagem)").replaceWith(imagem);
+              atualizarAvatar(document.querySelector('.doese-topbar .profile-link'), resposta.foto_perfil, 'nav-avatar');
+              campoFoto.value = "";
+              campoFoto.dispatchEvent(new Event("change"));
+            } catch (erro) {
+              mensagemFoto.textContent = erro.message;
+              mensagemFoto.className = "msg error";
+            }
+          });
+
+        document
+          .getElementById("formAtualizarPerfil")
+          .addEventListener("submit", async evento => {
+            evento.preventDefault();
+
+            const mensagemPerfil = document.getElementById(
+              "mensagemPerfil"
+            );
+            const nome = document.getElementById("nomePerfil").value.trim();
+            const username = document.getElementById("usernamePerfil").value.trim().toLowerCase();
+            const telefone = document.getElementById(
+              "telefonePerfil"
+            ).value.trim();
+            const cidade = document.getElementById(
+              "cidadePerfil"
+            ).value.trim();
+            const estado = document.getElementById(
+              "estadoPerfil"
+            ).value.trim().toUpperCase();
+            const bairro = document.getElementById(
+              "bairroPerfil"
+            ).value.trim();
+            const biografia = document.getElementById(
+              "biografiaPerfil"
+            ).value.trim();
+
+            try {
+              const resposta = await api("/usuarios/perfil", {
+                method: "PUT",
+                headers: authHeaders(),
+                body: JSON.stringify({
+                  nome,
+                  username,
+                  telefone,
+                  cidade,
+                  estado,
+                  bairro,
+                  biografia
+                })
+              });
+
+              const usuarioSalvo = JSON.parse(
+                sessionStorage.getItem("usuario") || "{}"
+              );
+
+              sessionStorage.setItem(
+                "usuario",
+                JSON.stringify({
+                  ...usuarioSalvo,
+                  username,
+                  nome,
+                  cidade,
+                  bairro
+                })
+              );
+
+              mensagemPerfil.textContent = resposta.mensagem;
+              mensagemPerfil.className = "msg";
+              // Após a API confirmar a alteração, atualiza o resumo visível e o cache da sessão sem recarregar a página.
+              const dadosConta = document.querySelectorAll(".config-dados-lista dd");
+              dadosConta[0].textContent = nome;
+              dadosConta[2].textContent = telefone || "Não informado";
+              dadosConta[3].textContent = `${cidade}${estado ? ` - ${estado}` : ""}${bairro ? ` · ${bairro}` : ""}`;
+              document.querySelector(".config-resumo-conta .perfil-handle").textContent = `@${username}`;
+            } catch (erro) {
+              mensagemPerfil.textContent = erro.message;
+              mensagemPerfil.className = "msg error";
+            }
+          });
+
+        document
+          .getElementById("formAlterarSenha")
+          .addEventListener("submit", async evento => {
+            evento.preventDefault();
+
+            const mensagemSenha = document.getElementById(
+              "mensagemSenha"
+            );
+
+            try {
+              const resposta = await api("/usuarios/senha", {
+                method: "PUT",
+                headers: authHeaders(),
+                body: JSON.stringify({
+                  senha_atual: document.getElementById(
+                    "senhaAtual"
+                  ).value,
+                  nova_senha: document.getElementById(
+                    "novaSenhaPerfil"
+                  ).value,
+                  confirmacao_senha: document.getElementById(
+                    "confirmacaoSenha"
+                  ).value
+                })
+              });
+
+              // A troca de senha incrementa a versão de sessão no banco; o token atual é removido para exigir um novo login.
+              mensagemSenha.textContent = `${resposta.mensagem} Faça login novamente.`;
+              mensagemSenha.className = "msg";
+              evento.currentTarget.reset();
+
+              sessionStorage.removeItem("token");
+              sessionStorage.removeItem("usuario");
+
+              window.setTimeout(() => {
+                window.location.href = "login.html";
+              }, 1500);
+            } catch (erro) {
+              mensagemSenha.textContent = erro.message;
+              mensagemSenha.className = "msg error";
+            }
+          });
+
+      } catch (e) {
+        perfilContainer.textContent = e.message;
+      }
+    });
+  </script>
+</body>
+</html>

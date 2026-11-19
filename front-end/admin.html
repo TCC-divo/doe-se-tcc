@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administração | Doe-se</title>
+  <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+<body>
+  <div id="nav"></div>
+
+  <main class="container">
+    <section class="form">
+      <h1>Painel administrativo</h1>
+      <p>Denúncias registradas no sistema.</p>
+      <div id="listaDenunciasAdmin">Carregando...</div>
+    </section>
+
+    <section class="form">
+      <h2>Usuários</h2>
+      <p>Gerencie o acesso das contas comuns.</p>
+      <div id="listaUsuariosAdmin">Carregando...</div>
+    </section>
+  </main>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      renderNav();
+
+      if (!requireLogin()) return;
+
+      // requireLogin verifica a presença da sessão; as rotas /admin ainda exigem a permissão administrativa no servidor.
+      carregarPainelAdmin();
+      carregarUsuariosAdmin();
+    });
+  </script>
+</body>
+</html>

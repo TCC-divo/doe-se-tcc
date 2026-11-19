@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Chat | Doe-se</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="conversas.css">
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+
+<body class="chat-page">
+
+    <div id="nav"></div>
+
+    <main class="chat-painel" aria-label="Conversa da doação">
+        <header class="chat-cabecalho">
+            <a class="chat-voltar" href="conversas.html" aria-label="Voltar às conversas">←</a>
+            <span id="chatAvatar" class="chat-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 7a7 7 0 0 1 14 0v1H5v-1Z"/></svg></span>
+            <div class="chat-identidade">
+                <h1 id="chatNome">Conversa</h1>
+                <a id="chatItem" hidden></a>
+            </div>
+        </header>
+
+        <!-- chat.js preenche esta área com as ações de entrega e, após a confirmação, com o formulário de avaliação. -->
+        <section id="avaliacaoContainer" hidden></section>
+        <div class="chat-corpo" id="historicoChat" tabindex="0" aria-label="Histórico de mensagens">
+            <div id="mensagens" class="chat-mensagens" aria-label="Mensagens">
+                <p class="chat-vazio">Carregando mensagens…</p>
+            </div>
+        </div>
+
+        <form id="formMensagem" class="chat-escrever">
+            <textarea id="campoMensagem" aria-label="Sua mensagem" placeholder="Digite sua mensagem…" rows="2" maxlength="1000" required></textarea>
+            <button type="submit" aria-label="Enviar mensagem" title="Enviar mensagem">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9L2 9l20-7ZM22 2 11 13"/></svg>
+            </button>
+        </form>
+    </main>
+
+    <dialog id="denunciaMensagem" class="chat-denuncia" aria-labelledby="tituloDenunciaMensagem">
+        <div class="item-denuncia-form-cabecalho">
+            <h2 id="tituloDenunciaMensagem">Denunciar mensagem</h2>
+            <button id="fecharDenunciaMensagem" class="item-denuncia-fechar" type="button" aria-label="Fechar denúncia">&times;</button>
+        </div>
+        <p class="denuncia-instrucao">A equipe poderá analisar a mensagem e o motivo enviado.</p>
+        <form id="formDenunciaMensagem">
+            <label for="tipoDenunciaMensagem">Motivo</label>
+            <select class="input" id="tipoDenunciaMensagem" name="tipo" required autofocus>
+                <option value="">Selecione</option>
+                <option value="conteúdo inadequado">Conteúdo inadequado</option>
+                <option value="violação de dados">Violação de dados</option>
+                <option value="pratica de coerção">Coerção ou ameaça</option>
+            </select>
+            <label for="motivoDenunciaMensagem">Descreva o ocorrido</label>
+            <textarea class="input" id="motivoDenunciaMensagem" name="motivo" rows="3" maxlength="1000" required></textarea>
+            <button class="btn danger" type="submit">Enviar denúncia</button>
+        </form>
+        <p class="denuncia-status" role="status"></p>
+    </dialog>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script>renderNav();</script>
+    <script>
+        document.write(
+            '<script src="' +
+            window.DOE_SE_API +
+            '/socket.io/socket.io.js"><\/script>'
+        );
+    </script>
+
+    <!-- O módulo mantém as variáveis do chat separadas das globais de script.js e usa seus auxiliares compartilhados. -->
+    <script type="module" src="chat.js"></script>
+
+</body>
+</html>

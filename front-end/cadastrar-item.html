@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Publicar item | Doe-se</title>
+  <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+</head>
+<body class="cadastrar-item-page topbar-padrao">
+  <div id="nav"></div>
+
+  <main class="container">
+    <p id="estadoAcessoPublicacao" class="msg" role="status">Verificando sua sessão…</p>
+    <!-- O formulário só aparece depois que a API confirma a sessão, antes de configurar publicação e local de retirada. -->
+    <form id="formItem" class="form publicar-form" hidden>
+      <header class="publicar-cabecalho">
+        <span class="publicar-eyebrow">DOE-SE · DE MÃO EM MÃO</span>
+        <h1>Publique um item</h1>
+        <p>Compartilhe algo que já não usa e ajude esse objeto a encontrar uma nova casa.</p>
+      </header>
+
+      <section class="publicar-secao" aria-labelledby="tituloDadosItem">
+        <div class="publicar-secao-titulo">
+          <span class="publicar-numero">01</span>
+          <div><h2 id="tituloDadosItem">Sobre o item</h2><p>Conte um pouco sobre o que você está doando.</p></div>
+        </div>
+        <div class="publicar-campos">
+          <div class="publicar-campo publicar-campo-largo">
+            <label for="titulo">Título do anúncio</label>
+            <input type="text" id="titulo" class="input" name="titulo" minlength="3" maxlength="150" placeholder="Ex.: Conjunto de quadros decorativos" required>
+          </div>
+          <div class="publicar-campo publicar-campo-largo">
+            <label for="descricao">Descrição</label>
+            <textarea id="descricao" class="input" name="descricao" minlength="10" maxlength="5000" placeholder="Descreva o item, seu estado e detalhes que podem ajudar quem vai recebê-lo..." required></textarea>
+            <small>Inclua detalhes úteis para a pessoa interessada.</small>
+          </div>
+          <div class="publicar-campo">
+            <label for="categoria">Categoria</label>
+            <select class="input" id="categoria" required>
+              <option value="">Carregando categorias…</option>
+            </select>
+          </div>
+          <div class="publicar-campo">
+            <label for="subcategoria">Subcategoria</label>
+            <select class="input" id="subcategoria" disabled>
+              <option value="">Escolha a categoria primeiro</option>
+            </select>
+          </div>
+          <div class="publicar-campo">
+            <label for="estado">Estado de conservação</label>
+            <select id="estado" class="input" name="estado" required>
+              <option value="Ótimo">Ótimo</option><option value="Bom">Bom</option><option value="Razoável">Razoável</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="publicar-secao" aria-labelledby="tituloLocalItem">
+        <div class="publicar-secao-titulo">
+          <span class="publicar-numero">02</span>
+          <div><h2 id="tituloLocalItem">Local de retirada</h2><p>Mostre a região onde o item está disponível.</p></div>
+        </div>
+        <div class="local-retirada-resumo">
+          <div>
+            <strong id="localRetiradaAtual" aria-live="polite">Carregando região…</strong>
+            <p id="origemLocalRetirada" class="small"></p>
+          </div>
+          <button type="button" id="alterarLocalRetirada" class="btn secondary" aria-expanded="false" aria-controls="opcoesLocalRetirada" disabled>Alterar local</button>
+        </div>
+        <div id="opcoesLocalRetirada" class="local-retirada-opcoes" hidden>
+          <div class="publicar-campo">
+            <label for="localRetiradaEscolha">Região da retirada</label>
+            <select class="input" id="localRetiradaEscolha"></select>
+          </div>
+          <div class="publicar-campos publicar-campos-local" id="localRetiradaCampos" hidden>
+            <div class="publicar-campo"><label for="cidade">Cidade</label><input type="text" id="cidade" class="input" name="cidade" minlength="2" maxlength="100" readonly required></div>
+            <div class="publicar-campo"><label for="estadoLocal">UF</label><input type="text" id="estadoLocal" class="input" name="estado_local" maxlength="2" pattern="[A-Za-z]{2}" readonly required></div>
+            <div class="publicar-campo"><label for="bairro">Bairro</label><input type="text" id="bairro" class="input" name="bairro" minlength="2" maxlength="100" readonly required></div>
+          </div>
+          <p class="small" id="avisoLocaisRetirada" hidden>Não foi possível carregar os locais salvos. Você pode informar outra região.</p>
+          <a href="configuracoes.html#enderecos">Gerenciar locais de retirada</a>
+        </div>
+        <p class="local-retirada-nota small">O anúncio mostra apenas a região. Combine o ponto exato pelo chat depois de aceitar uma solicitação.</p>
+        <div class="publicar-opcoes-local">
+          <label class="publicar-checkbox"><input type="checkbox" id="usarLocalizacao" name="usar_localizacao"><span><strong>Mostrar distância aproximada</strong><small>Use a localização do seu dispositivo se você estiver no local de retirada. O anúncio mostra apenas uma faixa de distância.</small></span></label>
+        </div>
+      </section>
+
+      <section class="publicar-secao publicar-secao-fotos" aria-labelledby="tituloFotosItem">
+        <div class="publicar-secao-titulo">
+          <span class="publicar-numero">03</span>
+          <div><h2 id="tituloFotosItem">Fotos do item</h2><p>Fotos claras ajudam as pessoas a conhecerem melhor a doação.</p></div>
+        </div>
+        <div id="opcaoCamera" class="publicar-campo-camera" hidden>
+          <label for="imagemCamera">Tirar foto agora</label>
+          <input type="file" id="imagemCamera" class="input" name="imagem" accept="image/jpeg,image/png,image/webp" capture="environment">
+          <small>Esta opção abre a câmera traseira em celulares compatíveis.</small>
+        </div>
+        <label class="publicar-upload" for="imagem">
+          <span class="publicar-upload-icone" aria-hidden="true">＋</span>
+          <strong>Escolher fotos do dispositivo</strong>
+          <span>JPG, PNG ou WEBP · até 5 imagens</span>
+          <input type="file" id="imagem" class="input" name="imagem" accept="image/jpeg,image/png,image/webp" multiple>
+        </label>
+        <small class="publicar-nota-fotos">Você pode selecionar até 5 imagens para mostrar o item de diferentes ângulos.</small>
+      </section>
+
+      <div class="publicar-rodape">
+        <p>Ao publicar, você ajuda algo útil a continuar circulando. 💛</p>
+        <button type="submit" class="btn publicar-botao">Publicar item</button>
+      </div>
+      <div id="resultado" role="status" aria-live="polite"></div>
+    </form>
+  </main>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const entrar = urlLogin('cadastrar-item.html');
+      if (!token()) {
+        location.replace(entrar);
+        return;
+      }
+
+      const estadoAcesso = document.getElementById('estadoAcessoPublicacao');
+      // Valida a sessão no servidor antes de usar os dados da conta para preparar o anúncio.
+      let perfil;
+      try {
+        perfil = await api('/usuarios/perfil', { headers: authHeaders(false) });
+      } catch (erro) {
+        if (erro.status === 401 || erro.status === 403) {
+          sessionStorage.removeItem('token');
+          sessionStorage.removeItem('usuario');
+          location.replace(entrar);
+        } else {
+          renderNav();
+          estadoAcesso.textContent = 'Não foi possível validar sua sessão. Recarregue a página para tentar novamente.';
+          estadoAcesso.classList.add('error');
+        }
+        return;
+      }
+
+      renderNav();
+      configurarEnderecoItem(perfil);
+      configurarOpcaoCamera();
+      publicar();
+      estadoAcesso.hidden = true;
+      document.getElementById('formItem').hidden = false;
+    });
+
+    function configurarOpcaoCamera() {
+      const opcaoCamera = document.getElementById("opcaoCamera");
+      const dispositivoMovel = /Android|iPhone|iPad|iPod|IEMobile|Opera Mini/i.test(
+        navigator.userAgent
+      );
+
+      opcaoCamera.hidden = !dispositivoMovel;
+    }
+
+    // Combina a região do perfil com os locais salvos; publicar fica desabilitado enquanto essa escolha é preparada.
+    async function configurarEnderecoItem(perfil) {
+      const formulario = document.getElementById('formItem');
+      const publicarItem = formulario.querySelector('.publicar-botao');
+      const resumo = document.getElementById('localRetiradaAtual');
+      const origem = document.getElementById('origemLocalRetirada');
+      const botao = document.getElementById('alterarLocalRetirada');
+      const opcoes = document.getElementById('opcoesLocalRetirada');
+      const escolha = document.getElementById('localRetiradaEscolha');
+      const camposManuais = document.getElementById('localRetiradaCampos');
+      const campos = [...camposManuais.querySelectorAll('input')];
+
+      publicarItem.disabled = true;
+      let locaisSalvos = [];
+      try {
+        locaisSalvos = await api('/enderecos', { headers: authHeaders(false) });
+      } catch {
+        document.getElementById('avisoLocaisRetirada').hidden = false;
+      }
+
+      const locais = new Map();
+      if (perfil?.cidade && perfil?.estado && perfil?.bairro) {
+        locais.set('perfil', { ...perfil, apelido: 'Local do perfil' });
+      }
+      for (const local of locaisSalvos) {
+        locais.set(String(local.id), local);
+      }
+      for (const [id, local] of locais) {
+        const padrao = local.favorito ? ' (padrão)' : '';
+        escolha.add(new Option(local.apelido + padrao + ' · ' + formatarLocalRetirada(local), id));
+      }
+      escolha.add(new Option('Outro local só para este anúncio', 'outro'));
+
+      function mostrarOpcoes(aberto) {
+        opcoes.hidden = !aberto;
+        botao.setAttribute('aria-expanded', String(aberto));
+        botao.textContent = aberto ? 'Concluir' : 'Alterar local';
+      }
+
+      function atualizarResumo() {
+        const [cidade, estado, bairro] = campos.map(campo => campo.value.trim());
+        const local = locais.get(escolha.value);
+        resumo.textContent = cidade && estado && bairro
+          ? formatarLocalRetirada({ cidade, estado: estado.toUpperCase(), bairro })
+          : 'Informe a região da retirada';
+        origem.textContent = local
+          ? local.apelido + (local.favorito ? ' · Padrão' : '')
+          : 'Só para este anúncio';
+      }
+
+      // Guarda a região digitada manualmente ao alternar para um local salvo e restaura esse rascunho ao voltar.
+      let rascunho;
+      function aplicarEscolha() {
+        const local = locais.get(escolha.value);
+        const anterior = campos.map(campo => campo.value);
+        if (!camposManuais.hidden) rascunho = anterior;
+        const valores = local ? [local.cidade, local.estado, local.bairro] : rascunho ?? anterior;
+        camposManuais.hidden = Boolean(local);
+        campos.forEach((campo, indice) => {
+          campo.readOnly = Boolean(local);
+          campo.value = valores[indice];
+        });
+        atualizarResumo();
+      }
+
+      // Dá prioridade ao favorito; sem ele, usa a região do perfil ou abre os campos para informar outro local.
+      const padrao = [...locais].find(([, local]) => local.favorito);
+      escolha.value = padrao?.[0] ?? (locais.has('perfil') ? 'perfil' : 'outro');
+      aplicarEscolha();
+      mostrarOpcoes(escolha.value === 'outro');
+      botao.disabled = false;
+      publicarItem.disabled = false;
+
+      escolha.addEventListener('change', aplicarEscolha);
+      camposManuais.addEventListener('input', atualizarResumo);
+      botao.addEventListener('click', () => {
+        if (!opcoes.hidden && !camposManuais.hidden && !campos.every(campo => campo.reportValidity())) return;
+        mostrarOpcoes(opcoes.hidden);
+      });
+      camposManuais.addEventListener('invalid', () => mostrarOpcoes(true), true);
+    }
+  </script>
+</body>
+</html>
