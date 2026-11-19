@@ -1,41 +1,20 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Administração | Doe-se</title>
-  <link rel="stylesheet" href="style.css">
-    <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administração | Doe-se</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="admin.css">
+<link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
 </head>
-<body>
-  <div id="nav"></div>
-
-  <main class="container">
-    <section class="form">
-      <h1>Painel administrativo</h1>
-      <p>Denúncias registradas no sistema.</p>
-      <div id="listaDenunciasAdmin">Carregando...</div>
-    </section>
-
-    <section class="form">
-      <h2>Usuários</h2>
-      <p>Gerencie o acesso das contas comuns.</p>
-      <div id="listaUsuariosAdmin">Carregando...</div>
-    </section>
-  </main>
-
-    <script src="config.js"></script>
-    <script src="script.js"></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      renderNav();
-
-      if (!requireLogin()) return;
-
-      // requireLogin verifica a presença da sessão; as rotas /admin ainda exigem a permissão administrativa no servidor.
-      carregarPainelAdmin();
-      carregarUsuariosAdmin();
-    });
-  </script>
-</body>
-</html>
+<body class="admin-page"><div id="nav"></div>
+<main class="container admin-main">
+<header class="admin-heading"><div><span class="admin-eyebrow">Administração</span><h1>Painel administrativo</h1><p>Gerencie denúncias e contas da comunidade.</p></div></header>
+<section class="admin-summary" aria-label="Resumo"><div><span>Total de denúncias</span><strong id="totalDenuncias">—</strong></div><div><span>Denúncias pendentes</span><strong id="totalPendentes">—</strong></div><div><span>Total de usuários</span><strong id="totalUsuarios">—</strong></div></section>
+<div class="admin-tabs" role="tablist" aria-label="Áreas da administração"><button id="tab-denuncias" role="tab" aria-selected="true" aria-controls="painel-denuncias">Denúncias</button><button id="tab-usuarios" role="tab" aria-selected="false" aria-controls="painel-usuarios" tabindex="-1">Usuários</button></div>
+<section id="painel-denuncias" class="admin-section" role="tabpanel" aria-labelledby="tab-denuncias"><div class="admin-section-heading"><div><h2>Fila de moderação</h2><p>Encontre e analise as denúncias registradas.</p></div><span id="contagemDenuncias" class="admin-count"></span></div>
+<div class="admin-filters"><label>Pesquisar denúncias<input id="buscaDenuncias" type="search" placeholder="Número, motivo ou nome"></label><label>Situação<select id="filtroDenuncia"><option value="">Todas as situações</option><option>pendente</option><option>em análise</option><option>resolvida</option><option>rejeitada</option></select></label><label>Tipo<select id="tipoDenuncia"><option value="">Todos os tipos</option></select></label><label>Ordenar<select id="ordemDenuncia"><option value="prioridade">Prioridade</option><option value="recente">Número mais recente</option><option value="antigo">Número mais antigo</option></select></label></div><div id="listaDenunciasAdmin" aria-live="polite">Carregando denúncias...</div></section>
+<section id="painel-usuarios" class="admin-section" role="tabpanel" aria-labelledby="tab-usuarios" hidden><div class="admin-section-heading"><div><h2>Gestão de usuários</h2><p>Consulte e gerencie o acesso das contas.</p></div><span id="contagemUsuarios" class="admin-count"></span></div><div class="admin-filters admin-filters-users"><label>Pesquisar usuários<input id="buscaUsuarios" type="search" placeholder="Nome ou e-mail"></label><label>Situação<select id="filtroUsuario"><option value="">Todas as situações</option><option value="ativo">Ativa</option><option value="bloqueado">Bloqueada</option></select></label></div><div id="listaUsuariosAdmin" aria-live="polite">Carregando usuários...</div></section>
+</main>
+<aside id="detalhesDenuncia" class="admin-drawer" aria-labelledby="tituloDetalhes" hidden tabindex="-1"><div class="admin-drawer-head"><div><span class="admin-eyebrow">Moderação</span><h2 id="tituloDetalhes">Detalhes da denúncia</h2></div><button type="button" id="fecharDetalhes" class="admin-close" aria-label="Fechar detalhes">×</button></div><div id="conteudoDetalhes"></div></aside>
+<script src="config.js"></script><script src="script.js"></script><script src="admin.js"></script>
+</body></html>
