@@ -1,5 +1,20 @@
 const API = window.DOE_SE_API || "http://localhost:3000";
 
+// O servidor decide o estado dos bloqueios; este auxiliar é compartilhado por perfil e chat.
+window.bloqueioPessoal = {
+    consultar: id => api(`/bloqueios/${Number(id)}`, { headers: authHeaders(false) }),
+    async alterar(id, bloqueado) {
+        const titulo = bloqueado ? 'Desbloquear usuário?' : 'Bloquear este usuário?';
+        const mensagem = bloqueado
+            ? 'A troca de mensagens poderá voltar quando não houver outro bloqueio ativo.'
+            : 'Você e essa pessoa não poderão trocar novas mensagens enquanto o bloqueio estiver ativo. O histórico continuará disponível, e você poderá desbloqueá-la quando quiser.';
+        if (!await confirmarAcao(mensagem, { titulo, confirmar: bloqueado ? 'Desbloquear usuário' : 'Bloquear usuário' })) return null;
+        const estado = await api(`/bloqueios/${Number(id)}`, { method: bloqueado ? 'DELETE' : 'PUT', headers: authHeaders(false) });
+        avisar(bloqueado ? 'Usuário desbloqueado.' : 'Usuário bloqueado.');
+        return estado;
+    }
+};
+
 // O aviso persistido é consumido no próximo DOMContentLoaded, permitindo mostrar o retorno após um redirecionamento.
 function avisar(mensagem, persistir = false) {
     if (persistir) { sessionStorage.setItem('doese_aviso', String(mensagem)); return; }

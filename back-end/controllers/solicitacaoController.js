@@ -198,6 +198,7 @@ exports.atualizarStatus = (req, res) => {
             });
         })
         .catch(erro => {
+            if (erro.status) return res.status(erro.status).json({ mensagem: erro.message });
             console.error("Erro ao aceitar solicitação:", erro);
             return res.status(500).json({ mensagem: "Erro ao aceitar solicitação." });
         });

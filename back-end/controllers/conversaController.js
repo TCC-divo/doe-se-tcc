@@ -13,6 +13,7 @@ exports.criarConversa = (req, res) => {
         usuarioId,
         (err, resultado) => {
             if (err) {
+                if (err.status) return res.status(err.status).json({ mensagem: err.message });
                 console.error(
                     "Erro ao obter ou criar conversa:",
                     err

@@ -21,6 +21,22 @@ exports.enviarMensagem = (req, res) => {
         });
     }
 
+    if (process.env.DOE_SE_SEGURANCA_CHAT === '1') {
+        return mensagemModel.criarMensagemProtegida(conversaId, usuarioId, mensagem).then(result => {
+            notificacaoModel.criarLembreteStatus(conversaId, usuarioId, erro => {
+                if (erro) console.error('Erro ao criar lembrete de status:', erro);
+                req.app.get('io')?.to(`conversa_${conversaId}`).emit('nova_mensagem', {
+                    id: result.insertId, conversa_id: Number(conversaId), remetente_id: usuarioId, mensagem
+                });
+                return res.status(201).json({ mensagem: 'Mensagem enviada com sucesso!', id: result.insertId });
+            });
+        }).catch(erro => {
+            if (erro.status) return res.status(erro.status).json({ mensagem: erro.message });
+            console.error('Erro ao enviar mensagem:', erro);
+            return res.status(500).json({ mensagem: 'Erro ao enviar mensagem.' });
+        });
+    }
+
     mensagemModel.verificarParticipante(
         conversaId,
         usuarioId,

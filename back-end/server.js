@@ -113,6 +113,8 @@ app.use("/uploads", express.static(pastaUploads));
 
 app.use('/enderecos', require('./routes/enderecoRoutes'));
 app.use('/suporte', require('./routes/suporteRoutes'));
+// A funcionalidade só é ativada quando o banco escolhido já recebeu a migração.
+if (process.env.DOE_SE_SEGURANCA_CHAT === '1') app.use('/bloqueios', require('./routes/bloqueioRoutes'));
 
 
 const userRoutes =

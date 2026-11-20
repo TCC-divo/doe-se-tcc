@@ -46,6 +46,14 @@ async function processarSolicitacao(solicitacaoId, usuarioId, aceitar) {
         const criada = conversas.length === 0;
         let conversaId = conversas[0]?.id;
         if (criada) {
+            if (process.env.DOE_SE_SEGURANCA_CHAT === '1') {
+                const bloqueios = require('./bloqueioService');
+                if (!await bloqueios.travarPar(conexao, solicitacao.doador_id, solicitacao.interessado_id)) {
+                    const erro = new Error('Não é possível criar esta conversa.'); erro.status = 404; throw erro;
+                }
+                const estado = await bloqueios.estado(conexao, solicitacao.doador_id, solicitacao.interessado_id, true);
+                if (!estado.pode_enviar) { const erro = new Error('Não é possível criar esta conversa.'); erro.status = 403; throw erro; }
+            }
             const [insercao] = await conexao.query(`
                 INSERT INTO conversas (item_id, doador_id, interessado_id) VALUES (?, ?, ?)
             `, participantes);

@@ -3,8 +3,10 @@ const path = require('path');
 const sharp = require('sharp');
 // Decodifica cada arquivo e gera um JPEG sem os metadados originais antes da moderação e da gravação no banco.
 async function limparMetadadosImagens(imagens = []) {
-    await Promise.all(imagens.map(async arquivo => {
+    // Cada conversão termina antes da próxima: ao falhar, o controller pode limpar todos os arquivos sem corridas.
+    for (const arquivo of imagens) {
         const original = arquivo.path;
+        const nomeOriginal = arquivo.filename;
         const destino = original + '.normalizada.jpg';
         try {
             const entrada = await fs.promises.readFile(original);
@@ -22,10 +24,11 @@ async function limparMetadadosImagens(imagens = []) {
         } catch (causa) {
             await fs.promises.unlink(destino).catch(() => {});
             arquivo.path = original;
+            arquivo.filename = nomeOriginal;
             const erro = new Error('Não foi possível ler a imagem. Envie um JPG, PNG ou WEBP válido, de até 40 megapixels.');
             erro.statusCode = 422; erro.cause = causa;
             throw erro;
         }
-    }));
+    }
 }
 module.exports = { limparMetadadosImagens };

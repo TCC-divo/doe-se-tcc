@@ -31,6 +31,55 @@ const campoMensagem =
     );
 
 const historicoChat = document.getElementById("historicoChat");
+const menuSeguranca = document.getElementById('menuSeguranca');
+const acaoBloqueio = document.getElementById('acaoBloqueio');
+const avisoBloqueio = document.getElementById('chatBloqueioAviso');
+const dialogoConversa = document.getElementById('denunciaConversa');
+let outroUsuarioId = null;
+let estadoBloqueio = null;
+let consultandoBloqueio = false;
+
+async function atualizarBloqueioChat() {
+    if (!outroUsuarioId || consultandoBloqueio || !tokenChat) return;
+    consultandoBloqueio = true;
+    try {
+        estadoBloqueio = await window.bloqueioPessoal.consultar(outroUsuarioId);
+        menuSeguranca.hidden = false;
+        acaoBloqueio.textContent = estadoBloqueio.bloqueado_por_mim ? 'Desbloquear usuário' : 'Bloquear usuário';
+        avisoBloqueio.hidden = estadoBloqueio.pode_enviar;
+        avisoBloqueio.textContent = estadoBloqueio.bloqueado_por_mim ? 'Você bloqueou este usuário.' : 'Não é possível enviar mensagens nesta conversa.';
+        campoMensagem.disabled = !estadoBloqueio.pode_enviar;
+        formMensagem.querySelector('button[type="submit"]').disabled = !estadoBloqueio.pode_enviar;
+    } catch { menuSeguranca.hidden = true; }
+    finally { consultandoBloqueio = false; }
+}
+acaoBloqueio.addEventListener('click', async () => {
+    menuSeguranca.open = false;
+    acaoBloqueio.disabled = true;
+    try { if (await window.bloqueioPessoal.alterar(outroUsuarioId, estadoBloqueio?.bloqueado_por_mim)) await atualizarBloqueioChat(); }
+    catch (erro) { avisar(erro.message); }
+    finally { acaoBloqueio.disabled = false; menuSeguranca.querySelector('summary').focus(); }
+});
+document.addEventListener('click', e => { if (!menuSeguranca.contains(e.target)) menuSeguranca.open = false; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuSeguranca.open) { menuSeguranca.open = false; menuSeguranca.querySelector('summary').focus(); } });
+document.getElementById('acaoDenunciaConversa').addEventListener('click', () => { menuSeguranca.open = false; dialogoConversa.showModal(); });
+dialogoConversa.addEventListener('close', () => menuSeguranca.querySelector('summary').focus());
+for (const id of ['fecharDenunciaConversa', 'cancelarDenunciaConversa']) document.getElementById(id).addEventListener('click', () => dialogoConversa.close());
+document.getElementById('formDenunciaConversa').addEventListener('submit', async evento => {
+    evento.preventDefault();
+    const formulario = evento.currentTarget;
+    const botao = formulario.querySelector('button[type="submit"]');
+    const retorno = document.getElementById('retornoDenunciaConversa');
+    botao.disabled = true; retorno.textContent = '';
+    try {
+        await requisicaoChat(`${API}/denuncias/conversa/${encodeURIComponent(conversaId)}`, {
+            method:'POST', headers:{Authorization:'Bearer ' + tokenChat, 'Content-Type':'application/json'},
+            body:JSON.stringify({tipo:document.getElementById('tipoConversa').value,motivo:document.getElementById('relatoConversa').value.trim()})
+        });
+        dialogoConversa.close(); formulario.reset(); avisar('Denúncia enviada. A equipe poderá analisar as informações enviadas.');
+    } catch (erro) { retorno.textContent = erro.message; }
+    finally { botao.disabled = false; }
+});
 
 const avaliacaoContainer =
     document.getElementById(
@@ -171,6 +220,10 @@ function adicionarMensagem(mensagem) {
 }
 
 function preencherCabecalho(conversa) {
+    if (Number(conversa.outro_usuario_id) !== outroUsuarioId) {
+        outroUsuarioId = Number(conversa.outro_usuario_id);
+        atualizarBloqueioChat();
+    }
     document.getElementById('chatNome').textContent = conversa.outro_usuario_nome || 'Conversa';
     const item = document.getElementById('chatItem');
     if (conversa.item_id && conversa.item_titulo) {
@@ -248,10 +301,12 @@ if (typeof io === 'function' && tokenChat && conversaId) {
     socketChat.on('connect', () => socketChat.emit('entrar_conversa', conversaId));
     socketChat.on('nova_mensagem', atualizarChat);
     socketChat.on('mensagens_lidas', atualizarChat);
+    socketChat.on('bloqueio_atualizado', atualizarBloqueioChat);
 }
 if (tokenChat && conversaId) {
     document.addEventListener('visibilitychange', atualizarChat);
     window.setInterval(atualizarChat, 5000);
+    window.setInterval(atualizarBloqueioChat, 5000);
 }
 
 // envio de mensagens

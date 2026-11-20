@@ -1049,6 +1049,7 @@ main h2 { font-size: clamp(23px, 2.7vw, 36px); }
 .avatar-editar:hover { background: #d94b04; transform: translateY(-1px); }
 .perfil-publico-info { min-width: 0; }
 .perfil-nome-linha { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 17px; }
+.perfil-publico-cabecalho:has(.perfil-seguranca-acoes) .perfil-nome-linha { padding-right: 92px; }
 .perfil-nome-linha h1 { margin: 0; font-size: clamp(28px, 3vw, 39px); letter-spacing: -.035em; overflow-wrap: anywhere; }
 
 .perfil-estatisticas { display: flex; flex-wrap: wrap; gap: 9px; margin: 0 0 17px; }
@@ -1787,7 +1788,9 @@ body:has(.doese-topbar) { --altura-topbar: 74px; }
 }
 .item-denuncia-menu-botao .topbar-icone, .denuncia-icone-botao .topbar-icone { width: 18px; height: 18px; }
 .denuncia-icone-botao:hover { background: #fbe9e6; border-color: #e8bdb4; }
-#denunciarPerfil { position: absolute; top: 18px; right: 18px; z-index: 5; }
+.perfil-seguranca-acoes { position: absolute; top: 18px; right: 18px; z-index: 5; display: flex; gap: 8px; }
+.perfil-seguranca-acoes [hidden] { display: none; }
+.perfil-seguranca-acoes button:focus-visible { outline: 2px solid #f8cfae; outline-offset: 2px; }
 .comentario-denunciar { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; }
 
 .denuncia-dialog {

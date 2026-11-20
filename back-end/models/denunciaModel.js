@@ -120,6 +120,8 @@ function listarParaAdministracao(
                     THEN comentario_alvo.comentario
                 WHEN d.tipo_referencia = 'mensagem'
                     THEN mensagem_alvo.mensagem
+                WHEN d.tipo_referencia = 'conversa'
+                    THEN CONCAT('Conversa #', d.referencia_id, ' · ', COALESCE(denunciado_conversa.nome, 'usuário indisponível'))
             END AS alvo_descricao
 
         FROM denuncias d
@@ -142,6 +144,12 @@ function listarParaAdministracao(
         LEFT JOIN mensagens mensagem_alvo
             ON d.tipo_referencia = 'mensagem'
             AND mensagem_alvo.id = d.referencia_id
+
+        LEFT JOIN conversas conversa_alvo
+            ON d.tipo_referencia = 'conversa' AND conversa_alvo.id = d.referencia_id
+        LEFT JOIN usuarios denunciado_conversa
+            ON denunciado_conversa.id = CASE WHEN conversa_alvo.doador_id = d.usuario_id
+                THEN conversa_alvo.interessado_id ELSE conversa_alvo.doador_id END
 
         ORDER BY
             FIELD(

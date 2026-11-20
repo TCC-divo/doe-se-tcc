@@ -19,7 +19,8 @@ function limitarTentativas(opcoes = {}) {
 
         removerRegistrosExpirados(agora);
 
-        const chave = `${req.ip}:${req.baseUrl}${req.path}`;
+        const rota = opcoes.usarPadraoRota ? (req.route?.path || req.path) : req.path;
+        const chave = `${req.ip}:${req.baseUrl}${rota}`;
         const registro = registros.get(chave);
 
         if (!registro || registro.expiraEm <= agora) {

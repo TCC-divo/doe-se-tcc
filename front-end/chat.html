@@ -23,6 +23,10 @@
                 <h1 id="chatNome">Conversa</h1>
                 <a id="chatItem" hidden></a>
             </div>
+            <details class="chat-seguranca" id="menuSeguranca" hidden>
+                <summary aria-label="Ações de segurança" title="Ações de segurança">⋮</summary>
+                <div class="chat-seguranca-menu"><button id="acaoBloqueio" type="button">Bloquear usuário</button><button id="acaoDenunciaConversa" type="button">Denunciar conversa</button></div>
+            </details>
         </header>
 
         <!-- chat.js preenche esta área com as ações de entrega e, após a confirmação, com o formulário de avaliação. -->
@@ -34,6 +38,7 @@
         </div>
 
         <form id="formMensagem" class="chat-escrever">
+            <p id="chatBloqueioAviso" role="status" hidden></p>
             <textarea id="campoMensagem" aria-label="Sua mensagem" placeholder="Digite sua mensagem…" rows="2" maxlength="1000" required></textarea>
             <button type="submit" aria-label="Enviar mensagem" title="Enviar mensagem">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9L2 9l20-7ZM22 2 11 13"/></svg>
@@ -60,6 +65,12 @@
             <button class="btn danger" type="submit">Enviar denúncia</button>
         </form>
         <p class="denuncia-status" role="status"></p>
+    </dialog>
+
+    <dialog id="denunciaConversa" class="chat-denuncia" aria-labelledby="tituloDenunciaConversa">
+        <div class="item-denuncia-form-cabecalho"><h2 id="tituloDenunciaConversa">Denunciar conversa</h2><button id="fecharDenunciaConversa" class="item-denuncia-fechar" type="button" aria-label="Fechar denúncia">&times;</button></div>
+        <p class="denuncia-instrucao">Conte o que aconteceu para a equipe analisar. O histórico da conversa não será enviado.</p>
+        <form id="formDenunciaConversa"><label for="tipoConversa">Motivo</label><select class="input" id="tipoConversa" required><option value="">Selecione</option><option value="assédio ou ameaças">Assédio ou ameaças</option><option value="linguagem ofensiva">Linguagem ofensiva</option><option value="tentativa de golpe">Tentativa de golpe</option><option value="compartilhamento indevido de dados pessoais">Compartilhamento indevido de dados pessoais</option><option value="comportamento inadequado">Comportamento inadequado</option><option value="outro motivo">Outro motivo</option></select><label for="relatoConversa">Conte o que aconteceu</label><textarea class="input" id="relatoConversa" maxlength="1000" rows="4" required></textarea><div><button class="btn secondary" type="button" id="cancelarDenunciaConversa">Cancelar</button> <button class="btn danger" type="submit">Enviar denúncia</button></div></form><p id="retornoDenunciaConversa" role="status"></p>
     </dialog>
 
     <script src="config.js"></script>

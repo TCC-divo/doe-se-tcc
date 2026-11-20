@@ -1,4 +1,5 @@
 const db = require("../config/database");
+const bloqueios = require('../services/bloqueioService');
 
 // dados das mensagens
 function verificarParticipante(conversaId, usuarioId, callback) {
@@ -29,6 +30,23 @@ function criarMensagem(conversaId, remetenteId, mensagem, callback) {
         [conversaId, remetenteId, mensagem],
         callback
     );
+}
+
+async function criarMensagemProtegida(conversaId, remetenteId, mensagem) {
+    const conexao = await db.promise().getConnection();
+    try {
+        await conexao.beginTransaction();
+        const [conversas] = await conexao.query('SELECT doador_id, interessado_id FROM conversas WHERE id = ? AND (doador_id = ? OR interessado_id = ?)', [conversaId, remetenteId, remetenteId]);
+        if (!conversas.length) { const erro = new Error('Conversa não encontrada ou você não participa dela.'); erro.status = 404; throw erro; }
+        const { doador_id, interessado_id } = conversas[0];
+        if (!await bloqueios.travarPar(conexao, doador_id, interessado_id)) { const erro = new Error('Conversa indisponível.'); erro.status = 404; throw erro; }
+        const outro = Number(doador_id) === Number(remetenteId) ? interessado_id : doador_id;
+        const estado = await bloqueios.estado(conexao, remetenteId, outro, true);
+        if (!estado.pode_enviar) { const erro = new Error('Não é possível enviar mensagens nesta conversa.'); erro.status = 403; throw erro; }
+        const [resultado] = await conexao.query('INSERT INTO mensagens (conversa_id, remetente_id, mensagem) VALUES (?, ?, ?)', [conversaId, remetenteId, mensagem]);
+        await conexao.commit(); return resultado;
+    } catch (erro) { await conexao.rollback(); throw erro; }
+    finally { conexao.release(); }
 }
 
 function listarMensagens(conversaId, callback) {
@@ -71,6 +89,7 @@ function marcarComoLidas(conversaId, usuarioId, ateId, callback) {
 module.exports = {
     verificarParticipante,
     criarMensagem,
+    criarMensagemProtegida,
     listarMensagens,
     marcarComoLidas
 };
