@@ -9,7 +9,8 @@ const {
 } = require("../services/emailService");
 
 const {
-    removerImagens
+    removerImagens,
+    armazenarImagens
 } = require("../services/uploadService");
 
 const {
@@ -1481,6 +1482,7 @@ exports.atualizarFotoPerfil = (req, res) => {
 
             limparMetadadosImagens([foto])
                 .then(() => moderarImagens([foto]))
+                .then(() => armazenarImagens([foto]))
                 .then(() => {
                     userModel.atualizarFotoPerfil(
                         req.usuario.id,
