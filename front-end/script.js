@@ -47,6 +47,7 @@ function confirmarAcao(mensagem, opcoes = {}) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    if (location.pathname.endsWith('/perfil.html')) return;
     const mensagem = sessionStorage.getItem('doese_aviso');
     if (mensagem) { sessionStorage.removeItem('doese_aviso'); avisar(mensagem); }
 });
@@ -58,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // O anúncio cria o caminho dinamicamente depois do carregamento da API.
     // No catálogo e suporte, ele já está presente no HTML.
     const paginaAtual = location.pathname.split('/').pop();
-    if (paginaAtual === 'item.html' || principal.querySelector('.page-breadcrumb, .item-breadcrumb, nav[aria-label^="Caminho"]')) return;
+    if (paginaAtual === 'item.html' || paginaAtual === 'chat.html' || principal.querySelector('.page-breadcrumb, .item-breadcrumb, nav[aria-label^="Caminho"]')) return;
     if (paginaAtual === 'login.html') {
         const retorno = new URLSearchParams(location.search).get('retorno');
         let origemProtegida = false;
@@ -71,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const nomes = {
         'index.html': 'início', 'itens.html': 'todos os itens', 'item.html': 'anúncio',
-        'busca.html': 'pesquisa', 'login.html': 'entrar', 'cadastrar.html': 'cadastro',
+        'login.html': 'entrar', 'cadastrar.html': 'cadastro',
         'perfil.html': 'minha conta', 'perfil-publico.html': 'perfil',
         'configuracoes.html': 'configurações', 'cadastrar-item.html': 'publicar item',
         'editar-item.html': 'editar item', 'item-publicado.html': 'item publicado',
@@ -1196,13 +1197,6 @@ async function publicar() {
         return;
     }
 
-    try {
-        configurarCategoriasItem(await api('/itens/categorias'));
-    } catch (erro) {
-        document.getElementById('categoria').replaceChildren(new Option('Não foi possível carregar as categorias', ''));
-        return;
-    }
-
     f.addEventListener(
         'submit',
         async e => {
@@ -1273,9 +1267,8 @@ async function publicar() {
                     );
                 }
 
-                location.href =
-                    'item-publicado.html?id=' +
-                    encodeURIComponent(itemId);
+                // Só confirma depois que a API devolve o ID e direciona para a tela de sucesso com o anúncio real.
+                location.href = `item-publicado.html?id=${encodeURIComponent(itemId)}`;
 
             } catch (err) {
 
@@ -1297,6 +1290,17 @@ async function publicar() {
             }
         }
     );
+
+    try {
+        configurarCategoriasItem(await api('/itens/categorias'));
+    } catch (erro) {
+        document.getElementById('categoria').replaceChildren(new Option('Não foi possível carregar as categorias', ''));
+        const out = document.getElementById('resultado');
+        if (out) {
+            out.textContent = 'Não foi possível carregar as categorias. Recarregue a página e tente novamente.';
+            out.className = 'msg error';
+        }
+    }
 }
 
 // Monta o anúncio com os dados da API; botões de interação e gerenciamento variam conforme a sessão e a autoria.
