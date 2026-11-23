@@ -107,6 +107,11 @@ app.use(
     })
 );
 
+// Endpoint público e mínimo para monitoramento externo de disponibilidade.
+app.get("/health", (_req, res) => {
+    res.status(200).json({ status: "ok" });
+});
+
 // Exponha as imagens do mesmo diretório usado na gravação.
 const pastaUploads = process.env.UPLOADS_DIR
     ? path.resolve(process.env.UPLOADS_DIR)
