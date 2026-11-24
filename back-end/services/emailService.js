@@ -32,6 +32,11 @@ async function enviarEmail({ to, subject, text, html, replyTo }) {
         erro.code = String(
             resultado.name || resultado.statusCode || `RESEND_HTTP_${resposta.status}`
         ).slice(0, 80);
+        erro.statusCode = resposta.status;
+        erro.providerMessage = String(resultado.message || "")
+            .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[e-mail ocultado]")
+            .replace(/Bearer\s+\S+/gi, "Bearer [ocultado]")
+            .slice(0, 300);
         throw erro;
     }
 
