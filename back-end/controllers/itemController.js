@@ -3,7 +3,8 @@ const notificacaoModel =
     require("../models/notificacaoModel");
 
 const {
-    removerImagens
+    removerImagens,
+    armazenarImagens
 } = require("../services/uploadService");
 
 const {
@@ -269,6 +270,7 @@ exports.criarItem = (req, res) => {
             // Converte as imagens antes de enviá-las à moderação; o model só é chamado depois que ambas as etapas terminam.
             return limparMetadadosImagens(imagens)
                 .then(() => moderarImagens(imagens))
+                .then(() => armazenarImagens(imagens))
                 .then(() => {
                     itemModel.criarItem(
                         item,
@@ -1059,6 +1061,7 @@ exports.adicionarImagens = (
 
                     limparMetadadosImagens(imagens)
                         .then(() => moderarImagens(imagens))
+                        .then(() => armazenarImagens(imagens))
                         .then(async () => {
                             let resultado;
                             try {

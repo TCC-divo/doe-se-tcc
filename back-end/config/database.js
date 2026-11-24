@@ -8,6 +8,14 @@ require("dotenv").config({
 });
 
 const ambienteProducao = process.env.NODE_ENV === "production";
+const sslBanco = process.env.DB_SSL === "true"
+    ? {
+        minVersion: "TLSv1.2",
+        ...(process.env.DB_SSL_CA
+            ? { ca: process.env.DB_SSL_CA }
+            : {})
+    }
+    : undefined;
 
 if (
     ambienteProducao &&
@@ -25,12 +33,14 @@ if (
 // O pool reaproveita até dez conexões. Transações precisam reservar uma delas e devolvê-la ao terminar.
 const connection = mysql.createPool({
     host: process.env.DB_HOST || "localhost",
+    port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER || "root",
     password: process.env.DB_PASSWORD || "",
     database: process.env.DB_NAME || "doe_se",
     waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0
+    connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || 10),
+    queueLimit: 0,
+    ssl: sslBanco
 });
 
 // Esta consulta inicial apenas verifica a conexão; os models continuam usando o pool exportado abaixo.

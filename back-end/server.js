@@ -8,6 +8,8 @@ require("dotenv").config({
     path: path.join(__dirname, ".env")
 });
 
+const { urlPublicaImagem } = require("./services/uploadService");
+
 require("./config/database");
 
 const multer = require("multer");
@@ -105,11 +107,26 @@ app.use(
     })
 );
 
+// Endpoint público e mínimo para monitoramento externo de disponibilidade.
+app.get("/health", (_req, res) => {
+    res.status(200).json({ status: "ok" });
+});
+
 // Exponha as imagens do mesmo diretório usado na gravação.
 const pastaUploads = process.env.UPLOADS_DIR
     ? path.resolve(process.env.UPLOADS_DIR)
     : path.join(__dirname, "uploads");
 app.use("/uploads", express.static(pastaUploads));
+app.get("/uploads/:nomeArquivo", (req, res) => {
+    const nomeArquivo = path.basename(req.params.nomeArquivo || "");
+    const urlPublica = urlPublicaImagem(nomeArquivo);
+
+    if (!nomeArquivo || nomeArquivo !== req.params.nomeArquivo || !urlPublica) {
+        return res.status(404).end();
+    }
+
+    return res.redirect(302, urlPublica);
+});
 
 app.use('/enderecos', require('./routes/enderecoRoutes'));
 app.use('/suporte', require('./routes/suporteRoutes'));

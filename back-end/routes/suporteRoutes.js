@@ -14,7 +14,7 @@ router.post('/', limitarTentativas({maximo:5, janelaMs:15*60*1000}), async (req,
         await enviarMensagemSuporte({nome,email,assunto,mensagem});
         return res.json({mensagem:'Mensagem enviada ao suporte! Responderemos pelo e-mail informado.'});
     } catch (erro) {
-        console.error('Falha no envio ao suporte:', erro.code || 'SMTP indisponível');
+        console.error('Falha no envio ao suporte:', erro.code || 'Provedor indisponível');
         return res.status(503).json({mensagem:'Não foi possível enviar agora. Tente novamente ou escreva para doe.se.contato@gmail.com.'});
     }
 });
