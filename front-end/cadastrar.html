@@ -15,7 +15,8 @@
         <p class="auth-description">Crie seu cadastro para doar objetos e encontrar itens perto de você.</p>
         <form id="cadastro">
             <label for="usernameCadastro">Nome de usuário (@)</label>
-            <div class="username-campo"><span aria-hidden="true">@</span><input class="input" id="usernameCadastro" name="username" autocomplete="username" placeholder="seu.usuario" pattern="[A-Za-z0-9._]{3,30}" minlength="3" maxlength="30" required></div>
+            <div class="username-campo"><span aria-hidden="true">@</span><input class="input" id="usernameCadastro" name="username" autocomplete="username" placeholder="seu.usuario" pattern="[A-Za-z0-9._]{3,30}" minlength="3" maxlength="30" aria-describedby="usernameAjuda" required></div>
+            <small id="usernameAjuda">Use de 3 a 30 letras sem acento, números, ponto ou sublinhado.</small>
             <label for="nomeCadastro">Nome completo</label>
             <input class="input" id="nomeCadastro" name="nome" autocomplete="name" placeholder="Digite seu nome completo" required>
             <label for="emailCadastro">E-mail</label>
@@ -124,6 +125,11 @@
     <script>renderNav();</script>
     <script>
         const formularioCadastro = document.getElementById('cadastro');
+        const usernameCadastro = document.getElementById('usernameCadastro');
+        usernameCadastro.addEventListener('invalid', () => {
+            usernameCadastro.setCustomValidity(usernameCadastro.value ? 'Use de 3 a 30 letras sem acento, números, ponto ou sublinhado.' : 'Informe seu nome de usuário.');
+        });
+        usernameCadastro.addEventListener('input', () => usernameCadastro.setCustomValidity(''));
         const senhaCadastro = document.getElementById('senhaCadastro');
         const confirmacaoSenhaCadastro = document.getElementById(
             'confirmacaoSenhaCadastro'

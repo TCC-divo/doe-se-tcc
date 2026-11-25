@@ -80,7 +80,13 @@ async function comClienteFtps(operacao) {
       user: process.env.MEDIA_FTPS_USERNAME,
       password: process.env.MEDIA_FTPS_PASSWORD,
       secure: true,
-      secureOptions: { rejectUnauthorized: true }
+      // O servidor FTP responde no domínio do site, mas apresenta o certificado da HostGator.
+      secureOptions: {
+        rejectUnauthorized: true,
+        servername: process.env.MEDIA_FTPS_TLS_SERVERNAME ||
+          (process.env.MEDIA_FTPS_HOST === 'ftp.sophiacaradesign.com.br'
+            ? 'sh00082.hostgator.com.br' : process.env.MEDIA_FTPS_HOST)
+      }
     });
     return await operacao(cliente);
   } catch (erro) {

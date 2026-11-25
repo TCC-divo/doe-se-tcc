@@ -1209,6 +1209,15 @@ async function publicar() {
 
             const fd =
                 new FormData(f);
+            // Campos de arquivo vazios não devem contar como imagens no servidor.
+            fd.delete('imagem');
+            const fotos = [...f.querySelectorAll('input[type="file"][name="imagem"]')]
+                .flatMap(campo => Array.from(campo.files));
+            if (fotos.length > 5) {
+                document.getElementById('resultado').textContent = 'Você pode enviar no máximo 5 imagens no total.';
+                return;
+            }
+            fotos.forEach(foto => fd.append('imagem', foto));
             fd.set('categoria_id', categoriaSelecionadaItem());
 
             const usarLocalizacao =
