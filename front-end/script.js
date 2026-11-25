@@ -3031,16 +3031,20 @@ function prepararSeletoresFotos() {
             arquivos.forEach((f, indice) => {
                 const img = document.createElement('img'); img.className='upload-miniatura'; img.alt='Prévia de ' + f.name;
                 img.src=URL.createObjectURL(f); urls.push(img.src);
-                if (campo.closest('#formItem')) {
+                if (campo.closest('#formItem, #formFotoPerfil')) {
                     const miniatura = document.createElement('div'); miniatura.className = 'upload-miniatura-container';
                     const remover = document.createElement('button');
                     remover.type = 'button'; remover.className = 'upload-remover';
                     remover.setAttribute('aria-label', 'Remover foto ' + f.name);
                     remover.textContent = '×';
                     remover.addEventListener('click', () => {
-                        const restantes = new DataTransfer();
-                        [...campo.files].forEach((arquivo, i) => { if (i !== indice) restantes.items.add(arquivo); });
-                        campo.files = restantes.files;
+                        if (campo.multiple) {
+                            const restantes = new DataTransfer();
+                            [...campo.files].forEach((arquivo, i) => { if (i !== indice) restantes.items.add(arquivo); });
+                            campo.files = restantes.files;
+                        } else {
+                            campo.value = '';
+                        }
                         atualizarPrevia();
                     });
                     miniatura.append(img, remover); area.appendChild(miniatura);
