@@ -3,55 +3,61 @@ SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 SET time_zone = "+00:00";
 
 CREATE TABLE `administradores` (
-  `id` int(11) NOT NULL,
-  `usuario_id` int(11) NOT NULL
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `usuario_id` int(11) NOT NULL,
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `avaliacoes` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `conversa_id` int(11) NOT NULL,
   `avaliador_id` int(11) NOT NULL,
   `avaliado_id` int(11) NOT NULL,
   `nota` int(11) NOT NULL,
   `comentario` text NOT NULL,
-  `data` timestamp NOT NULL DEFAULT current_timestamp()
+  `data` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `categorias` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `nome` varchar(100) NOT NULL,
-  `categoria_pai_id` int(11) DEFAULT NULL
+  `categoria_pai_id` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `comentarios` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `item_id` int(11) NOT NULL,
   `usuario_id` int(11) NOT NULL,
   `comentario` varchar(500) NOT NULL,
   `data` timestamp NOT NULL DEFAULT current_timestamp(),
-  `parent_id` int(11) DEFAULT NULL
+  `parent_id` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `conversas` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `item_id` int(11) NOT NULL,
   `doador_id` int(11) NOT NULL,
   `interessado_id` int(11) NOT NULL,
-  `criado_em` timestamp NOT NULL DEFAULT current_timestamp()
+  `criado_em` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `denuncias` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `usuario_id` int(11) NOT NULL,
   `tipo` enum('item proibido ou inadequado','violação de dados','pratica de coerção','conteúdo inadequado','não cumpriu o combinado') NOT NULL,
   `tipo_referencia` enum('usuario','item','comentario','mensagem') NOT NULL,
   `referencia_id` int(11) NOT NULL,
   `motivo` text NOT NULL,
-  `status` enum('pendente','em análise','resolvida','rejeitada') NOT NULL DEFAULT 'pendente'
+  `status` enum('pendente','em análise','resolvida','rejeitada') NOT NULL DEFAULT 'pendente',
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `enderecos` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `usuario_id` int(11) NOT NULL,
   `apelido` varchar(150) NOT NULL,
   `cep` varchar(150) DEFAULT NULL,
@@ -61,7 +67,8 @@ CREATE TABLE `enderecos` (
   `cidade` varchar(150) NOT NULL,
   `estado` char(2) NOT NULL,
   `bairro` varchar(150) NOT NULL,
-  `favorito` tinyint(1) NOT NULL DEFAULT 0
+  `favorito` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `entregas_doacoes` (
@@ -72,13 +79,14 @@ CREATE TABLE `entregas_doacoes` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `imagens_itens` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `item_id` int(11) NOT NULL,
-  `caminho_imagem` varchar(255) NOT NULL
+  `caminho_imagem` varchar(255) NOT NULL,
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `itens` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `usuario_id` int(11) NOT NULL,
   `categoria_id` int(11) NOT NULL,
   `titulo` varchar(150) NOT NULL,
@@ -91,20 +99,22 @@ CREATE TABLE `itens` (
   `longitude` decimal(5,2) DEFAULT NULL,
   `status` enum('Disponível','Reservado','Doado','Cancelado') DEFAULT 'Disponível',
   `data_doacao` datetime DEFAULT NULL,
-  `criado_em` timestamp NOT NULL DEFAULT current_timestamp()
+  `criado_em` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `mensagens` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `conversa_id` int(11) NOT NULL,
   `remetente_id` int(11) NOT NULL,
   `mensagem` text NOT NULL,
   `lida` tinyint(1) NOT NULL DEFAULT 0,
-  `enviada_em` timestamp NOT NULL DEFAULT current_timestamp()
+  `enviada_em` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `notificacoes` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `usuario_id` int(11) NOT NULL,
   `item_id` int(11) DEFAULT NULL,
   `conversa_id` int(11) DEFAULT NULL,
@@ -112,32 +122,36 @@ CREATE TABLE `notificacoes` (
   `tipo` enum('lembrete_status_item','nova_solicitacao','solicitacao_aceita','nova_pergunta_item','resposta_pergunta_item','novo_seguidor','status_item_atualizado','solicitacao_recusada') NOT NULL,
   `mensagem` varchar(255) NOT NULL,
   `lida` tinyint(1) NOT NULL DEFAULT 0,
-  `criado_em` timestamp NOT NULL DEFAULT current_timestamp()
+  `criado_em` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `recuperacoes_senha` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `usuario_id` int(11) NOT NULL,
   `codigo_hash` varchar(64) NOT NULL,
   `expira_em` datetime NOT NULL,
   `usado` tinyint(1) DEFAULT 0,
-  `criado_em` timestamp NOT NULL DEFAULT current_timestamp()
+  `criado_em` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `seguidores` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `seguidor_id` int(11) NOT NULL,
   `seguido_id` int(11) NOT NULL,
-  `criado_em` timestamp NOT NULL DEFAULT current_timestamp()
+  `criado_em` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `solicitacoes` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `item_id` int(11) NOT NULL,
   `usuario_id` int(11) NOT NULL,
   `mensagem` text NOT NULL,
   `status` enum('pendente','aceita','recusada') NOT NULL DEFAULT 'pendente',
-  `criado_em` timestamp NOT NULL DEFAULT current_timestamp()
+  `criado_em` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `tentativas_login` (
@@ -148,9 +162,9 @@ CREATE TABLE `tentativas_login` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `usuarios` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `nome` varchar(100) NOT NULL,
-  `username` varchar(30) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `username` varchar(30) NOT NULL,
   `email` varchar(200) NOT NULL,
   `telefone` varchar(20) NOT NULL,
   `cpf` varchar(14) NOT NULL,
@@ -165,16 +179,18 @@ CREATE TABLE `usuarios` (
   `email_verificado` tinyint(1) DEFAULT 0,
   `status` enum('ativo','bloqueado','pendente') DEFAULT 'ativo',
   `ultimo_acesso` datetime DEFAULT NULL,
-  `criado_em` timestamp NOT NULL DEFAULT current_timestamp()
+  `criado_em` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `verificacoes_email` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `usuario_id` int(11) NOT NULL,
   `codigo_hash` varchar(64) NOT NULL,
   `expira_em` datetime NOT NULL,
   `usado` tinyint(1) DEFAULT 0,
-  `criado_em` timestamp NOT NULL DEFAULT current_timestamp()
+  `criado_em` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 INSERT INTO `categorias` (`id`, `nome`, `categoria_pai_id`) VALUES
@@ -214,37 +230,30 @@ INSERT INTO `categorias` (`id`, `nome`, `categoria_pai_id`) VALUES
 (34, 'Artigos para bebês', 5);
 
 ALTER TABLE `administradores`
-  ADD PRIMARY KEY (`id`),
   ADD KEY `fk_admin_usuario` (`usuario_id`);
 
 ALTER TABLE `avaliacoes`
-  ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_avaliacao_conversa_avaliador` (`conversa_id`,`avaliador_id`),
   ADD KEY `fk_avaliacoes_avaliador` (`avaliador_id`),
   ADD KEY `fk_avaliacoes_avaliado` (`avaliado_id`);
 
 ALTER TABLE `categorias`
-  ADD PRIMARY KEY (`id`),
   ADD KEY `fk_categoria_pai` (`categoria_pai_id`);
 
 ALTER TABLE `comentarios`
-  ADD PRIMARY KEY (`id`),
   ADD KEY `fk_comentarios_item` (`item_id`),
   ADD KEY `fk_comentarios_usuario` (`usuario_id`),
   ADD KEY `fk_comentarios_parent` (`parent_id`);
 
 ALTER TABLE `conversas`
-  ADD PRIMARY KEY (`id`),
   ADD KEY `fk_conversas_item` (`item_id`),
   ADD KEY `fk_conversas_doador` (`doador_id`),
   ADD KEY `fk_conversas_interessado` (`interessado_id`);
 
 ALTER TABLE `denuncias`
-  ADD PRIMARY KEY (`id`),
   ADD KEY `fk_denuncias_usuario` (`usuario_id`);
 
 ALTER TABLE `enderecos`
-  ADD PRIMARY KEY (`id`),
   ADD KEY `usuario_id` (`usuario_id`);
 
 ALTER TABLE `entregas_doacoes`
@@ -252,21 +261,17 @@ ALTER TABLE `entregas_doacoes`
   ADD UNIQUE KEY `conversa_id` (`conversa_id`);
 
 ALTER TABLE `imagens_itens`
-  ADD PRIMARY KEY (`id`),
   ADD KEY `fk_imagens_item` (`item_id`);
 
 ALTER TABLE `itens`
-  ADD PRIMARY KEY (`id`),
   ADD KEY `fk_itens_usuario` (`usuario_id`),
   ADD KEY `fk_itens_categoria` (`categoria_id`);
 
 ALTER TABLE `mensagens`
-  ADD PRIMARY KEY (`id`),
   ADD KEY `fk_mensagens_conversa` (`conversa_id`),
   ADD KEY `fk_mensagens_remetente` (`remetente_id`);
 
 ALTER TABLE `notificacoes`
-  ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_notificacao_usuario_item_tipo` (`usuario_id`,`item_id`,`tipo`),
   ADD UNIQUE KEY `uq_notificacao_usuario_referencia_tipo` (`usuario_id`,`usuario_referencia_id`,`tipo`),
   ADD KEY `fk_notificacoes_item` (`item_id`),
@@ -274,16 +279,13 @@ ALTER TABLE `notificacoes`
   ADD KEY `fk_notificacoes_usuario_referencia` (`usuario_referencia_id`);
 
 ALTER TABLE `recuperacoes_senha`
-  ADD PRIMARY KEY (`id`),
   ADD KEY `fk_recuperacoes_usuario` (`usuario_id`);
 
 ALTER TABLE `seguidores`
-  ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_seguidores_par` (`seguidor_id`,`seguido_id`),
   ADD KEY `fk_seguidores_seguido` (`seguido_id`);
 
 ALTER TABLE `solicitacoes`
-  ADD PRIMARY KEY (`id`),
   ADD KEY `fk_solicitacoes_item` (`item_id`),
   ADD KEY `fk_solicitacoes_usuario` (`usuario_id`);
 
@@ -291,62 +293,12 @@ ALTER TABLE `tentativas_login`
   ADD PRIMARY KEY (`email`);
 
 ALTER TABLE `usuarios`
-  ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `email` (`email`),
   ADD UNIQUE KEY `cpf` (`cpf`),
   ADD UNIQUE KEY `uq_usuarios_username` (`username`);
 
 ALTER TABLE `verificacoes_email`
-  ADD PRIMARY KEY (`id`),
   ADD KEY `fk_verificacoes_email_usuario` (`usuario_id`);
-
-ALTER TABLE `administradores`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
-ALTER TABLE `avaliacoes`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
-
-ALTER TABLE `categorias`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
-
-ALTER TABLE `comentarios`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
-
-ALTER TABLE `conversas`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
-
-ALTER TABLE `denuncias`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
-
-ALTER TABLE `enderecos`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
-
-ALTER TABLE `imagens_itens`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
-
-ALTER TABLE `itens`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
-
-ALTER TABLE `mensagens`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
-
-ALTER TABLE `notificacoes`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
-
-ALTER TABLE `recuperacoes_senha`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
-
-ALTER TABLE `seguidores`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
-
-ALTER TABLE `solicitacoes`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
-
-ALTER TABLE `usuarios`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
-
-ALTER TABLE `verificacoes_email`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
 
 ALTER TABLE `administradores`
   ADD CONSTRAINT `fk_admin_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE;
@@ -425,7 +377,11 @@ CREATE TABLE bloqueios_usuarios (
 
 ALTER TABLE denuncias
   MODIFY tipo ENUM('item proibido ou inadequado','violação de dados','pratica de coerção','conteúdo inadequado','não cumpriu o combinado','assédio ou ameaças','linguagem ofensiva','tentativa de golpe','compartilhamento indevido de dados pessoais','comportamento inadequado','outro motivo') NOT NULL,
-  MODIFY tipo_referencia ENUM('usuario','item','comentario','mensagem','conversa') NOT NULL,
-  ADD COLUMN denunciado_id INT DEFAULT NULL,
-  ADD COLUMN criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  ADD CONSTRAINT fk_denuncias_denunciado FOREIGN KEY (denunciado_id) REFERENCES usuarios(id) ON DELETE SET NULL;
+  MODIFY tipo_referencia ENUM('usuario','item','comentario','mensagem','conversa') NOT NULL;
+
+-- TiDB exige a coluna existente antes de criar a chave estrangeira.
+ALTER TABLE denuncias ADD COLUMN denunciado_id INT DEFAULT NULL;
+ALTER TABLE denuncias ADD COLUMN criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE denuncias
+  ADD CONSTRAINT fk_denuncias_denunciado
+  FOREIGN KEY (denunciado_id) REFERENCES usuarios(id) ON DELETE SET NULL;
