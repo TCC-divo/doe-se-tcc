@@ -31,7 +31,7 @@ async function listarItensCatalogo() {
     const localizacaoPendente = obterLocalizacaoAproximada({ somentePermissaoConcedida: true });
 
     try {
-        const itens = await api(parametros.size ? '/itens?' + parametros.toString() : '/itens');
+        const itens = await api(parametros.size ? '/itens?' + parametros.toString() : '/itens', {headers: authHeaders(false)});
         const ordem = document.getElementById('ordenarItens').value;
         itens.sort((primeiro, segundo) => {
             if (ordem === 'titulo') return String(primeiro.titulo).localeCompare(String(segundo.titulo), 'pt-BR');
@@ -69,7 +69,7 @@ async function listarItensCatalogo() {
     parametros.set('latitude', localizacao.latitude);
     parametros.set('longitude', localizacao.longitude);
     try {
-        const itensComDistancia = await api('/itens?' + parametros.toString());
+        const itensComDistancia = await api('/itens?' + parametros.toString(), {headers: authHeaders(false)});
         const cartoes = new Map([...grid.querySelectorAll('[data-item-id]')].map(cartao => [cartao.dataset.itemId, cartao]));
         for (const item of itensComDistancia) {
             const cartao = cartoes.get(encodeURIComponent(item.id));

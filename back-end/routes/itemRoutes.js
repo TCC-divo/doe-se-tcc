@@ -14,6 +14,7 @@ router.get(
 
 router.get(
     "/",
+    verificarTokenOpcional,
     itemController.listarItens
 );
 
@@ -25,6 +26,7 @@ router.get(
 
 router.get(
     "/usuario/:id",
+    verificarTokenOpcional,
     itemController.listarItensPublicosPorUsuario
 );
 

@@ -53,12 +53,14 @@ function criarNotificacaoNovaSolicitacao(
         INSERT INTO notificacoes (
             usuario_id,
             item_id,
+            usuario_referencia_id,
             tipo,
             mensagem
         )
         SELECT
             i.usuario_id,
             s.item_id,
+            s.usuario_id,
             'nova_solicitacao',
             CONCAT(
                 'Você recebeu uma solicitação de interesse em "',
@@ -71,6 +73,7 @@ function criarNotificacaoNovaSolicitacao(
         WHERE s.id = ?
         ON DUPLICATE KEY UPDATE
             mensagem = VALUES(mensagem),
+            usuario_referencia_id = VALUES(usuario_referencia_id),
             lida = FALSE,
             criado_em = CURRENT_TIMESTAMP
     `;
@@ -268,6 +271,11 @@ function listarPorUsuario(
     LEFT JOIN usuarios u
         ON u.id = n.usuario_referencia_id
     WHERE n.usuario_id = ?
+        AND (n.usuario_referencia_id IS NULL OR NOT EXISTS (
+            SELECT 1 FROM bloqueios_usuarios bu
+            WHERE (bu.bloqueador_id = n.usuario_id AND bu.bloqueado_id = n.usuario_referencia_id)
+               OR (bu.bloqueador_id = n.usuario_referencia_id AND bu.bloqueado_id = n.usuario_id)
+        ))
     ORDER BY
         n.lida ASC,
         n.criado_em DESC

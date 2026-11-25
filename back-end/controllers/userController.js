@@ -3,6 +3,8 @@ const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 
 const userModel = require("../models/userModel");
+const bloqueios = require("../services/bloqueioService");
+const db = require("../config/database");
 const {
     enviarCodigoRecuperacao,
     enviarCodigoVerificacao
@@ -1284,7 +1286,7 @@ exports.buscarPerfilPublico = (req, res) => {
         });
     }
 
-    userModel.buscarPerfilPublico(
+    const responderPerfil = () => userModel.buscarPerfilPublico(
         usuarioId,
         (err, results) => {
             if (err) {
@@ -1309,6 +1311,18 @@ exports.buscarPerfilPublico = (req, res) => {
             return res.status(200).json(results[0]);
         }
     );
+
+    if (req.usuario?.id && Number(req.usuario.id) !== usuarioId) {
+        return bloqueios.estado(db.promise(), req.usuario.id, usuarioId)
+            .then(estado => estado.pode_enviar
+                ? responderPerfil()
+                : res.status(404).json({ mensagem: "Usuário não encontrado." }))
+            .catch(erro => {
+                console.error("Erro ao verificar acesso ao perfil:", erro);
+                return res.status(500).json({ mensagem: "Não foi possível verificar o acesso ao perfil." });
+            });
+    }
+    return responderPerfil();
 };
 
 exports.atualizarPerfil = (

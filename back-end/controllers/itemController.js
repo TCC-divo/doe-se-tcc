@@ -14,6 +14,8 @@ const {
 const {
     limparMetadadosImagens
 } = require("../services/imageProcessingService");
+const bloqueios = require("../services/bloqueioService");
+const db = require("../config/database");
 
 // publicação e gerenciamento dos itens
 function possuiValor(valor) {
@@ -398,7 +400,8 @@ exports.listarItens = (req, res) => {
             });
 
             res.json(itens);
-        }
+        },
+        req.usuario?.id || null
     );
 };
 
@@ -459,7 +462,8 @@ exports.listarItensPublicosPorUsuario = (
             }
 
             return res.status(200).json(itens || []);
-        }
+        },
+        req.usuario?.id || null
     );
 };
 
@@ -503,6 +507,20 @@ exports.buscarItem = (req, res) => {
                 });
             }
 
+            if (req.usuario?.id && !ehDono) {
+                bloqueios.estado(db.promise(), req.usuario.id, item.usuario_id)
+                    .then(estado => {
+                        if (!estado.pode_enviar) {
+                            return res.status(404).json({ mensagem: "Item não encontrado." });
+                        }
+                        return res.json(item);
+                    })
+                    .catch(erroBloqueio => {
+                        console.error("Erro ao verificar acesso ao item:", erroBloqueio);
+                        return res.status(500).json({ mensagem: "Não foi possível verificar o acesso ao item." });
+                    });
+                return;
+            }
             res.json(item);
         }
     );

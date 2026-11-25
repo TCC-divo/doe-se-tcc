@@ -1853,7 +1853,7 @@ async function carregarRecomendacoesItem(itemAtual) {
     if (!area) return;
 
     try {
-        const relacionados = await api(`/itens?categoria=${encodeURIComponent(itemAtual.categoria_id)}`);
+        const relacionados = await api(`/itens?categoria=${encodeURIComponent(itemAtual.categoria_id)}`, {headers: authHeaders(false)});
         const recomendados = relacionados.filter(item => String(item.id) !== String(itemAtual.id)).slice(0, 4);
         area.innerHTML = recomendados.length
             ? recomendados.map(item => `

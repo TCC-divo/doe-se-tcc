@@ -8,6 +8,11 @@ function verificarParticipante(conversaId, usuarioId, callback) {
         FROM conversas
         WHERE id = ?
         AND (doador_id = ? OR interessado_id = ?)
+        AND NOT EXISTS (
+            SELECT 1 FROM bloqueios_usuarios bu
+            WHERE (bu.bloqueador_id = conversas.doador_id AND bu.bloqueado_id = conversas.interessado_id)
+               OR (bu.bloqueador_id = conversas.interessado_id AND bu.bloqueado_id = conversas.doador_id)
+        )
     `;
 
     db.query(

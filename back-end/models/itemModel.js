@@ -178,7 +178,7 @@ function buscarCategoriaPorId(
 }
 
 // Monta somente filtros previstos e envia os valores em parâmetros; a vitrine inclui itens disponíveis de contas ativas.
-function listarItens(filtros, callback) {
+function listarItens(filtros, callback, visualizadorId = null) {
     let sql = `
         SELECT
             i.id,
@@ -238,6 +238,16 @@ function listarItens(filtros, callback) {
         params.push(`%${filtros.bairro}%`);
     }
 
+    // Uma relação de bloqueio em qualquer direção oculta os itens entre as duas contas.
+    if (Number.isSafeInteger(Number(visualizadorId)) && Number(visualizadorId) > 0) {
+        sql += ` AND NOT EXISTS (
+            SELECT 1 FROM bloqueios_usuarios bu
+            WHERE (bu.bloqueador_id = ? AND bu.bloqueado_id = i.usuario_id)
+               OR (bu.bloqueador_id = i.usuario_id AND bu.bloqueado_id = ?)
+        )`;
+        params.push(Number(visualizadorId), Number(visualizadorId));
+    }
+
     sql += ` ORDER BY i.id DESC`;
 
     db.query(
@@ -291,9 +301,10 @@ function listarItensPorUsuario(
 
 function listarItensPublicosPorUsuario(
     usuarioId,
-    callback
+    callback,
+    visualizadorId = null
 ) {
-    const sql = `
+    let sql = `
         SELECT
             i.id,
             i.titulo,
@@ -319,10 +330,19 @@ function listarItensPublicosPorUsuario(
         WHERE i.usuario_id = ?
         AND i.status = 'Disponível'
         AND u.status = 'ativo'
-        ORDER BY i.id DESC
     `;
 
-    db.query(sql, [usuarioId], callback);
+    const params = [usuarioId];
+    if (Number.isSafeInteger(Number(visualizadorId)) && Number(visualizadorId) > 0 && Number(visualizadorId) !== Number(usuarioId)) {
+        sql += ` AND NOT EXISTS (
+            SELECT 1 FROM bloqueios_usuarios bu
+            WHERE (bu.bloqueador_id = ? AND bu.bloqueado_id = i.usuario_id)
+               OR (bu.bloqueador_id = i.usuario_id AND bu.bloqueado_id = ?)
+        )`;
+        params.push(Number(visualizadorId), Number(visualizadorId));
+    }
+    sql += ' ORDER BY i.id DESC';
+    db.query(sql, params, callback);
 }
 
 // Carrega primeiro os dados do item e depois todas as imagens, preservando a ordem usada na galeria.

@@ -3,6 +3,7 @@ const router = express.Router();
 
 const userController = require("../controllers/userController");
 const verificarToken = require("../middleware/auth");
+const { verificarTokenOpcional } = require("../middleware/auth");
 const upload = require("../middleware/upload");
 const limitarTentativas = require(
     "../middleware/limitarTentativas"
@@ -49,6 +50,7 @@ router.post(
 
 router.get(
     "/publico/:id",
+    verificarTokenOpcional,
     userController.buscarPerfilPublico
 );
 

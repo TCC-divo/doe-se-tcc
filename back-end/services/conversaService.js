@@ -15,6 +15,16 @@ async function processarSolicitacao(solicitacaoId, usuarioId, aceitar) {
             FOR UPDATE
         `, [solicitacaoId, usuarioId, usuarioId]);
         const solicitacao = solicitacoes[0];
+        if (solicitacao) {
+            const bloqueios = require('./bloqueioService');
+            if (!await bloqueios.travarPar(conexao, solicitacao.doador_id, solicitacao.interessado_id)) {
+                const erro = new Error('Não é possível acessar esta conversa.'); erro.status = 404; throw erro;
+            }
+            const estado = await bloqueios.estado(conexao, solicitacao.doador_id, solicitacao.interessado_id, true);
+            if (!estado.pode_enviar) {
+                const erro = new Error('Esta negociação está indisponível.'); erro.status = 403; throw erro;
+            }
+        }
         if (!solicitacao || (aceitar && (
             Number(solicitacao.doador_id) !== Number(usuarioId) ||
             solicitacao.status !== "pendente" ||
@@ -46,12 +56,6 @@ async function processarSolicitacao(solicitacaoId, usuarioId, aceitar) {
         const criada = conversas.length === 0;
         let conversaId = conversas[0]?.id;
         if (criada) {
-            const bloqueios = require('./bloqueioService');
-            if (!await bloqueios.travarPar(conexao, solicitacao.doador_id, solicitacao.interessado_id)) {
-                const erro = new Error('Não é possível criar esta conversa.'); erro.status = 404; throw erro;
-            }
-            const estado = await bloqueios.estado(conexao, solicitacao.doador_id, solicitacao.interessado_id, true);
-            if (!estado.pode_enviar) { const erro = new Error('Não é possível criar esta conversa.'); erro.status = 403; throw erro; }
             const [insercao] = await conexao.query(`
                 INSERT INTO conversas (item_id, doador_id, interessado_id) VALUES (?, ?, ?)
             `, participantes);
@@ -61,14 +65,15 @@ async function processarSolicitacao(solicitacaoId, usuarioId, aceitar) {
 
         if (aceitar) {
             await conexao.query(`
-                INSERT INTO notificacoes (usuario_id, item_id, conversa_id, tipo, mensagem)
-                SELECT s.usuario_id, s.item_id, ?, 'solicitacao_aceita',
+                INSERT INTO notificacoes (usuario_id, item_id, conversa_id, usuario_referencia_id, tipo, mensagem)
+                SELECT s.usuario_id, s.item_id, ?, i.usuario_id, 'solicitacao_aceita',
                     LEFT(CONCAT('Sua solicitação para "', i.titulo,
                         '" foi aceita. Você já pode conversar com o doador.'), 255)
                 FROM solicitacoes s
                 JOIN itens i ON i.id = s.item_id
                 WHERE s.id = ?
                 ON DUPLICATE KEY UPDATE conversa_id = VALUES(conversa_id),
+                    usuario_referencia_id = VALUES(usuario_referencia_id),
                     mensagem = VALUES(mensagem), lida = FALSE, criado_em = CURRENT_TIMESTAMP
             `, [conversaId, solicitacaoId]);
         }

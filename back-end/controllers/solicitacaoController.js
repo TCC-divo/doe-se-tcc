@@ -59,69 +59,24 @@ exports.criarSolicitacao = (req, res) => {
                 });
             }
 
-            // Solicitações pendentes ou aceitas impedem outro pedido do mesmo usuário para este item.
-            solicitacaoModel.buscarSolicitacaoAtiva(
+            solicitacaoModel.criarSolicitacaoProtegida(
                 item_id,
                 req.usuario.id,
-                (erroSolicitacao, solicitacoes) => {
-                    if (erroSolicitacao) {
-                        console.error(
-                            "Erro ao verificar solicitação existente:",
-                            erroSolicitacao
-                        );
-
-                        return res.status(500).json({
-                            mensagem: "Erro ao verificar solicitações existentes."
-                        });
+                item.usuario_id,
+                mensagemNormalizada
+            ).then(solicitacaoId => {
+                notificacaoModel.criarNotificacaoNovaSolicitacao(
+                    solicitacaoId,
+                    erroNotificacao => {
+                        if (erroNotificacao) console.error("Erro ao criar notificação de solicitação:", erroNotificacao);
+                        return res.status(201).json({ mensagem: "Solicitação enviada com sucesso!" });
                     }
-
-                    if (solicitacoes && solicitacoes.length > 0) {
-                        return res.status(409).json({
-                            mensagem: "Você já possui uma solicitação ativa para este item."
-                        });
-                    }
-
-                    const solicitacao = {
-                        item_id,
-                        usuario_id: req.usuario.id,
-                        mensagem: mensagemNormalizada
-                    };
-
-                    solicitacaoModel.criarSolicitacao(
-                        solicitacao,
-                        (err, result) => {
-                            if (err) {
-                                console.error(
-                                    "Erro ao criar solicitação:",
-                                    err
-                                );
-
-                                return res.status(500).json({
-                                    mensagem:
-                                        "Erro ao criar solicitação."
-                                });
-                            }
-
-                            notificacaoModel.criarNotificacaoNovaSolicitacao(
-                                result.insertId,
-                                erroNotificacao => {
-                                    if (erroNotificacao) {
-                                        console.error(
-                                            "Erro ao criar notificação de solicitação:",
-                                            erroNotificacao
-                                        );
-                                    }
-
-                                    return res.status(201).json({
-                                        mensagem:
-                                            "Solicitação enviada com sucesso!"
-                                    });
-                                }
-                            );
-                        }
-                    );
-                }
-            );
+                );
+            }).catch(erro => {
+                if (erro.status) return res.status(erro.status).json({ mensagem: erro.message });
+                console.error("Erro ao criar solicitação:", erro);
+                return res.status(500).json({ mensagem: "Erro ao criar solicitação." });
+            });
         }
     );
 };

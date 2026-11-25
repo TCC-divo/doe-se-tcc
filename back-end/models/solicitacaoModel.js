@@ -1,4 +1,5 @@
 const db = require("../config/database");
+const bloqueios = require("../services/bloqueioService");
 
 // dados das solicitações
 function criarSolicitacao(solicitacao, callback) {
@@ -17,6 +18,47 @@ function criarSolicitacao(solicitacao, callback) {
         ],
         callback
     );
+}
+
+// Serializa o pedido com a ação de bloquear e não permite solicitações já abertas entre contas bloqueadas.
+async function criarSolicitacaoProtegida(itemId, interessadoId, doadorId, mensagem) {
+    const conexao = await db.promise().getConnection();
+    try {
+        await conexao.beginTransaction();
+        const [itens] = await conexao.query(
+            "SELECT usuario_id, status FROM itens WHERE id = ? FOR UPDATE",
+            [itemId]
+        );
+        const item = itens[0];
+        if (!item || Number(item.usuario_id) !== Number(doadorId) || item.status !== "Disponível") {
+            const erro = new Error("Este item não está mais disponível."); erro.status = 404; throw erro;
+        }
+        if (!await bloqueios.travarPar(conexao, interessadoId, doadorId)) {
+            const erro = new Error("Não foi possível verificar a disponibilidade do contato."); erro.status = 404; throw erro;
+        }
+        const estado = await bloqueios.estado(conexao, interessadoId, doadorId, true);
+        if (!estado.pode_enviar) {
+            const erro = new Error("Não é possível enviar uma solicitação para este usuário."); erro.status = 403; throw erro;
+        }
+        const [ativas] = await conexao.query(
+            "SELECT id FROM solicitacoes WHERE item_id = ? AND usuario_id = ? AND status IN ('pendente', 'aceita') LIMIT 1 FOR UPDATE",
+            [itemId, interessadoId]
+        );
+        if (ativas.length) {
+            const erro = new Error("Você já possui uma solicitação ativa para este item."); erro.status = 409; throw erro;
+        }
+        const [resultado] = await conexao.query(
+            "INSERT INTO solicitacoes (item_id, usuario_id, mensagem) VALUES (?, ?, ?)",
+            [itemId, interessadoId, mensagem]
+        );
+        await conexao.commit();
+        return resultado.insertId;
+    } catch (erro) {
+        await conexao.rollback();
+        throw erro;
+    } finally {
+        conexao.release();
+    }
 }
 
 function buscarSolicitacaoAtiva(
@@ -59,6 +101,11 @@ function listarMinhasSolicitacoes(usuario_id, callback) {
         JOIN itens i ON s.item_id = i.id
         JOIN usuarios u ON i.usuario_id = u.id
         WHERE s.usuario_id = ?
+        AND NOT EXISTS (
+            SELECT 1 FROM bloqueios_usuarios bu
+            WHERE (bu.bloqueador_id = s.usuario_id AND bu.bloqueado_id = i.usuario_id)
+               OR (bu.bloqueador_id = i.usuario_id AND bu.bloqueado_id = s.usuario_id)
+        )
         ORDER BY s.id DESC
     `;
 
@@ -92,6 +139,11 @@ function listarSolicitacoesRecebidas(
         JOIN itens i ON s.item_id = i.id
         JOIN usuarios u ON s.usuario_id = u.id
         WHERE i.usuario_id = ?
+        AND NOT EXISTS (
+            SELECT 1 FROM bloqueios_usuarios bu
+            WHERE (bu.bloqueador_id = s.usuario_id AND bu.bloqueado_id = i.usuario_id)
+               OR (bu.bloqueador_id = i.usuario_id AND bu.bloqueado_id = s.usuario_id)
+        )
         ORDER BY s.id DESC
     `;
 
@@ -164,6 +216,7 @@ async function recusarSolicitacao(id, usuarioId) {
 
 module.exports = {
     criarSolicitacao,
+    criarSolicitacaoProtegida,
     buscarSolicitacaoAtiva,
     listarMinhasSolicitacoes,
     listarSolicitacoesRecebidas,

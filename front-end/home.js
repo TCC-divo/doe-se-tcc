@@ -7,7 +7,7 @@ async function carregarDoacoesHome() {
 
     try {
         // O catálogo devolve as doações disponíveis, da mais recente para a mais antiga.
-        const itens = await api('/itens');
+        const itens = await api('/itens', {headers: authHeaders(false)});
         const recentes = itens;
 
         if (!recentes.length) {
@@ -99,7 +99,7 @@ async function carregarDoacoesHome() {
         if (!localizacao || !lista.isConnected) return;
         try {
             const parametros = new URLSearchParams({ latitude: localizacao.latitude, longitude: localizacao.longitude });
-            const itensComDistancia = await api('/itens?' + parametros.toString());
+            const itensComDistancia = await api('/itens?' + parametros.toString(), {headers: authHeaders(false)});
             const cartoes = new Map([...lista.querySelectorAll('[data-item-id]')].map(cartao => [cartao.dataset.itemId, cartao]));
             for (const item of itensComDistancia) {
                 const cartao = cartoes.get(encodeURIComponent(item.id));

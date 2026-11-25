@@ -17,7 +17,7 @@
     </main>
 
     <script src="config.js"></script>
-    <script src="script.js"></script>
+    <script src="script.js?v=bloqueio-20261125-1"></script>
     <script>
         document.addEventListener("DOMContentLoaded", async () => {
             renderNav();
@@ -36,7 +36,8 @@
 
             try {
                 const perfil = await api(
-                    `/usuarios/publico/${usuarioId}`
+                    `/usuarios/publico/${usuarioId}`,
+                    { headers: authHeaders(false) }
                 );
                 let usuarioLogado = {};
 
@@ -68,7 +69,7 @@
                             : `/itens/usuario/${usuarioId}`,
                         ehProprioPerfil
                             ? { headers: authHeaders(false) }
-                            : {}
+                            : { headers: authHeaders(false) }
                     ),
                     api(`/avaliacoes/usuario/${usuarioId}`)
                 ]);
