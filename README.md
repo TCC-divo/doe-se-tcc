@@ -26,7 +26,7 @@ Edite .env com DB_HOST, DB_USER, DB_PASSWORD e DB_NAME do banco criado. Configur
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Configure também PORT, FRONTEND_ORIGIN, SMTP e OPENAI_API_KEY. Os valores do exemplo são placeholders. Verificação/recuperação de conta e suporte dependem de SMTP; a moderação de imagens depende da chave e do acesso ao serviço. Preserve essas validações. Não publique o arquivo .env.
+Configure também PORT, FRONTEND_ORIGIN, RESEND_API_KEY, EMAIL_FROM, SUPPORT_EMAIL e OPENAI_API_KEY. Use como remetente um endereço do domínio verificado na Resend, por exemplo `Doe-se <notificacoes@doe-se.sophiacaradesign.com.br>`. Os valores do exemplo são placeholders; obtenha a chave de API na Resend e guarde-a somente no `.env` local ou nas variáveis privadas do Render. Verificação/recuperação de conta e suporte dependem da configuração do provedor de e-mail; a moderação de imagens depende da chave e do acesso ao serviço. Preserve essas validações. Não publique o arquivo `.env` nem a chave da Resend.
 
 Inicie a API com npm start (porta padrão 3000). Sirva front-end/ com um servidor HTTP estático, como Live Server do VS Code, e abra index.html. O endereço da API é definido em front-end/config.js. A origem usada pelo frontend deve constar em FRONTEND_ORIGIN. Ao servir a raiz completa, a URL usual é http://127.0.0.1:5500/front-end/index.html; ao servir apenas front-end/, use http://127.0.0.1:5500/index.html.
 

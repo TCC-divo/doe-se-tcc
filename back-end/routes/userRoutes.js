@@ -8,8 +8,15 @@ const limitarTentativas = require(
     "../middleware/limitarTentativas"
 );
 
-// Este limite por IP e rota complementa o contador de falhas por conta usado no controller de login.
-const limitarAcessoPublico = limitarTentativas({
+// Os visitantes de uma escola ou rede pública podem compartilhar o mesmo IP.
+// O limite mais alto nas rotas de cadastro e confirmação evita bloquear uma turma inteira.
+const limitarCadastroEConfirmacao = limitarTentativas({
+    maximo: 30,
+    janelaMs: 15 * 60 * 1000
+});
+
+// Login e recuperação mantêm um limite menor, além da proteção por conta no login.
+const limitarAcessoAutenticacao = limitarTentativas({
     maximo: 10,
     janelaMs: 15 * 60 * 1000
 });
@@ -18,25 +25,25 @@ const limitarAcessoPublico = limitarTentativas({
 
 router.post(
     "/cadastro",
-    limitarAcessoPublico,
+    limitarCadastroEConfirmacao,
     userController.cadastrarUsuario
 );
 
 router.post(
     "/confirmar-email",
-    limitarAcessoPublico,
+    limitarCadastroEConfirmacao,
     userController.confirmarEmail
 );
 
 router.post(
     "/reenviar-confirmacao-email",
-    limitarAcessoPublico,
+    limitarCadastroEConfirmacao,
     userController.reenviarConfirmacaoEmail
 );
 
 router.post(
     "/login",
-    limitarAcessoPublico,
+    limitarAcessoAutenticacao,
     userController.loginUsuario
 );
 
@@ -48,13 +55,13 @@ router.get(
 // recuperação de acesso
 router.post(
     "/recuperar-senha",
-    limitarAcessoPublico,
+    limitarAcessoAutenticacao,
     userController.solicitarRecuperacao
 );
 
 router.post(
     "/redefinir-senha",
-    limitarAcessoPublico,
+    limitarAcessoAutenticacao,
     userController.redefinirSenha
 );
 
