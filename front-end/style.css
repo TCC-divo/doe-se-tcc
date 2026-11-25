@@ -1496,9 +1496,11 @@ input[type=file]::file-selector-button:hover { background:#ffd8b9; }
 .conexao-avatar { width:44px; height:44px; flex:0 0 44px; border-radius:50%; overflow:hidden; display:grid; place-items:center; background:#fff0e3; color:#b34208; }
 .conexao-avatar ion-icon { font-size:34px; }
 .perfil-handle { color:#a14b19; margin:8px 0 14px; font-weight:600; }
-.username-campo { display:flex; align-items:center; border:1px solid #dfd5ca; border-radius:10px; background:#fff; overflow:hidden; }
+.username-campo { display:flex; align-items:center; border:1px solid #dfd5ca; border-radius:10px; background:#fff; }
 .username-campo > span { padding-left:15px; color:#ba4e0c; font-weight:700; }
 .username-campo .input { border:0; margin:0; }
+.username-campo:focus-within { border-color:var(--laranja-cta); box-shadow:0 0 0 3px #ef5b0c22; }
+.username-campo .input:focus { outline:none; box-shadow:none; }
 .suporte-form-card { margin:30px 0; padding:clamp(22px,4vw,42px); border:1px solid #eddccf; border-radius:22px; background:white; scroll-margin-top:140px; }
 .suporte-form-card h2 { margin-bottom:12px; }
 .suporte-form-card form { display:grid; gap:12px; max-width:700px; margin-top:24px; }
