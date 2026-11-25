@@ -174,8 +174,15 @@
             validarConfirmacaoSenha
         );
 
+        let cadastroEmAndamento = false;
+        const botaoCriarConta = formularioCadastro.querySelector(
+            'button[type="submit"]'
+        );
+
         formularioCadastro.onsubmit = async e => {
             e.preventDefault();
+            if (cadastroEmAndamento) return;
+
             const msg = document.getElementById('msg');
             const obj = Object.fromEntries(new FormData(e.target));
 
@@ -191,6 +198,9 @@
             // A confirmação é apenas da interface; a API recebe uma senha e encaminha o cadastro para a verificação de e-mail.
             delete obj.confirmacao_senha;
 
+            cadastroEmAndamento = true;
+            botaoCriarConta.disabled = true;
+
             try {
                 await api('/usuarios/cadastro', {
                     method: 'POST',
@@ -202,6 +212,8 @@
                     obj.email.trim()
                 )}`;
             } catch (x) {
+                cadastroEmAndamento = false;
+                botaoCriarConta.disabled = false;
                 msg.textContent = x.message;
                 msg.className = 'msg error';
             }
