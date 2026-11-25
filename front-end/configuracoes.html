@@ -86,15 +86,20 @@
 
         const fotoPerfil = u.foto_perfil
           ? `
-            <img
-              class="foto-perfil-atual"
-              src="${API}/uploads/${encodeURIComponent(u.foto_perfil)}"
-              alt="Foto de perfil de ${esc(u.nome)}"
-            >
+            <div class="foto-perfil-atual-wrap">
+              <img
+                class="foto-perfil-atual"
+                src="${API}/uploads/${encodeURIComponent(u.foto_perfil)}"
+                alt="Foto de perfil de ${esc(u.nome)}"
+              >
+              <button type="button" class="foto-perfil-remover" aria-label="Remover foto de perfil" title="Remover foto de perfil">×</button>
+            </div>
           `
           : `
-            <div class="foto-perfil-sem-imagem" aria-hidden="true">
-              <ion-icon name="person-circle-outline"></ion-icon>
+            <div class="foto-perfil-atual-wrap">
+              <div class="foto-perfil-sem-imagem" aria-hidden="true">
+                <ion-icon name="person-circle-outline"></ion-icon>
+              </div>
             </div>
           `;
 
@@ -122,7 +127,6 @@
                 <button type="submit" class="btn">
                   Atualizar foto
                 </button>
-                ${u.foto_perfil ? '<button type="button" id="removerFotoPerfil" class="btn secondary">Ficar sem foto</button>' : ''}
                 <div id="mensagemFotoPerfil"></div>
               </form>
             </div>
@@ -351,11 +355,20 @@
 
               mensagemFoto.textContent = resposta.mensagem;
               mensagemFoto.className = "msg";
+              const fotoAtual = document.createElement("div");
+              fotoAtual.className = "foto-perfil-atual-wrap";
               const imagem = document.createElement("img");
               imagem.className = "foto-perfil-atual";
               imagem.alt = `Foto de perfil de ${u.nome}`;
               imagem.src = `${API}/uploads/${encodeURIComponent(resposta.foto_perfil)}`;
-              document.querySelector(".perfil-foto-conteudo :is(.foto-perfil-atual, .foto-perfil-sem-imagem)").replaceWith(imagem);
+              const remover = document.createElement("button");
+              remover.type = "button";
+              remover.className = "foto-perfil-remover";
+              remover.setAttribute("aria-label", "Remover foto de perfil");
+              remover.title = "Remover foto de perfil";
+              remover.textContent = "×";
+              fotoAtual.append(imagem, remover);
+              document.querySelector(".perfil-foto-conteudo .foto-perfil-atual-wrap").replaceWith(fotoAtual);
               atualizarAvatar(document.querySelector('.doese-topbar .profile-link'), resposta.foto_perfil, 'nav-avatar');
               campoFoto.value = "";
               campoFoto.dispatchEvent(new Event("change"));
@@ -365,8 +378,10 @@
             }
           });
 
-        document.getElementById("removerFotoPerfil")?.addEventListener("click", async evento => {
-          const botao = evento.currentTarget;
+        perfilContainer.addEventListener("click", async evento => {
+          const botao = evento.target.closest(".foto-perfil-remover");
+          if (!botao) return;
+          if (!window.confirm("Remover a foto de perfil?")) return;
           const mensagemFoto = document.getElementById("mensagemFotoPerfil");
           botao.disabled = true;
           try {
@@ -380,8 +395,10 @@
             semFoto.className = "foto-perfil-sem-imagem";
             semFoto.setAttribute("aria-hidden", "true");
             semFoto.innerHTML = '<ion-icon name="person-circle-outline"></ion-icon>';
-            document.querySelector(".perfil-foto-conteudo .foto-perfil-atual")?.replaceWith(semFoto);
-            botao.remove();
+            const blocoFoto = document.createElement("div");
+            blocoFoto.className = "foto-perfil-atual-wrap";
+            blocoFoto.appendChild(semFoto);
+            document.querySelector(".perfil-foto-conteudo .foto-perfil-atual-wrap")?.replaceWith(blocoFoto);
             atualizarAvatar(document.querySelector('.doese-topbar .profile-link'), null, 'nav-avatar');
             mensagemFoto.textContent = resposta.mensagem;
             mensagemFoto.className = "msg";

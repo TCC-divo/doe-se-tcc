@@ -1400,8 +1400,13 @@ main h2 { font-size: clamp(23px, 2.7vw, 36px); }
 .config-card-heading { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #f1ece5; }
 .configuracoes-page-body .config-card h2 { margin: 0 0 5px; color: var(--texto); font-size: 19px; line-height: 1.35; }
 .configuracoes-page-body .perfil-foto-conteudo { display: flex; align-items: flex-start; gap: 18px; }
-.configuracoes-page-body .foto-perfil-atual, .configuracoes-page-body .foto-perfil-sem-imagem { width: 88px; height: 88px; flex: 0 0 88px; border: 3px solid #fff0e5; box-shadow: 0 0 0 1px #f5c6a8; }
+.configuracoes-page-body .foto-perfil-atual-wrap { position: relative; width: 88px; height: 88px; flex: 0 0 88px; }
+.configuracoes-page-body .foto-perfil-atual, .configuracoes-page-body .foto-perfil-sem-imagem { display: flex; width: 100%; height: 100%; flex: none; border: 3px solid #fff0e5; box-shadow: 0 0 0 1px #f5c6a8; }
 .configuracoes-page-body .foto-perfil-atual { object-fit: cover; }
+.configuracoes-page-body .foto-perfil-remover { position: absolute; top: -7px; right: -7px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 2px solid #fffaf4; border-radius: 50%; background: var(--laranja-cta); color: #fff; font: 600 21px/1 Outfit, sans-serif; cursor: pointer; box-shadow: 0 1px 5px rgba(47, 42, 36, .2); }
+.configuracoes-page-body .foto-perfil-remover:hover { background: #bd4e12; }
+.configuracoes-page-body .foto-perfil-remover:focus-visible { outline: 3px solid #566347; outline-offset: 2px; }
+.configuracoes-page-body .foto-perfil-sem-imagem { align-items: center; justify-content: center; }
 .configuracoes-page-body .perfil-foto-conteudo form { flex: 1; }
 .configuracoes-page-body .config-card .input { width: 100%; }
 .configuracoes-page-body .config-editar-dados form { display: block; }
