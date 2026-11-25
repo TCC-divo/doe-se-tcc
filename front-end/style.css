@@ -1353,14 +1353,20 @@ main h2 { font-size: clamp(23px, 2.7vw, 36px); }
 .publicar-checkbox strong { font-size: 13px; }
 .publicar-checkbox small { color: var(--ds-texto-secundario); font-size: 12px; font-weight: 400; line-height: 1.5; }
 .publicar-secao-fotos { border-bottom: 0; padding-bottom: 24px; }
-.publicar-upload { display: flex !important; min-height: 180px; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 24px; border: 1.5px dashed var(--ds-oliva-medio); border-radius: 15px; background: #fff; color: #51473e !important; text-align: center; cursor: pointer; transition: border-color .2s, background .2s; }
-.publicar-upload:hover { border-color: var(--publicar-laranja); background: #fff4eb; }
-.publicar-upload-icone { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 13px; background: #ffeadb; color: #b84508; font-size: 28px; font-weight: 400; line-height: 1; }
-.publicar-upload strong { font-size: 14px; }
-.publicar-upload > span:last-of-type { color: var(--ds-texto-secundario); font-size: 12px; font-weight: 400; }
-.publicar-upload input[type="file"] { width: min(100%, 360px) !important; min-height: auto !important; padding: 8px !important; background: #fff !important; font-size: 12px !important; }
+.publicar-fotos-opcoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.publicar-foto-opcao { min-width: 0; }
+.publicar-input-arquivo { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; clip-path: inset(50%) !important; }
+.publicar-input-arquivo:focus-visible + .publicar-selecao-foto { outline: 3px solid #b6531e; outline-offset: 3px; }
+.publicar-selecao-foto { display: flex !important; min-height: 132px; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 18px; border: 1.5px dashed var(--ds-oliva-medio); border-radius: 15px; background: #fff; color: #51473e !important; text-align: center; cursor: pointer; transition: border-color .2s, background .2s; }
+.publicar-selecao-foto:hover { border-color: var(--publicar-laranja); background: #fff4eb; }
+.publicar-selecao-foto ion-icon { color: #b84508; font-size: 28px; }
+.publicar-selecao-foto strong { font-size: 14px; }
+.publicar-selecao-foto span { color: var(--ds-texto-secundario); font-size: 12px; font-weight: 400; }
+.publicar-status-fotos { margin-top: 14px; color: var(--ds-texto-secundario); font-size: 13px; line-height: 1.5; }
+.publicar-status-fotos.erro { color: #9d2f25; font-weight: 600; }
+.publicar-previas-fotos:empty { display: none; }
 .publicar-nota-fotos { display: block; margin-top: 10px; }
-.publicar-campo-camera { display: grid; gap: 8px; margin-bottom: 16px; }
+.publicar-campo-camera { display: block; }
 .publicar-rodape { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 23px; border-top: 1px solid #f0e8df; }
 .publicar-rodape p { color: var(--ds-texto-secundario); font-size: 13px; }
 .cadastrar-item-page .publicar-botao { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 12px 22px; border: 0; border-radius: 10px; background: var(--publicar-laranja); color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }

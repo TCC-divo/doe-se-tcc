@@ -1211,10 +1211,10 @@ async function publicar() {
                 new FormData(f);
             // Campos de arquivo vazios não devem contar como imagens no servidor.
             fd.delete('imagem');
-            const fotos = [...f.querySelectorAll('input[type="file"][name="imagem"]')]
-                .flatMap(campo => Array.from(campo.files));
+            const fotos = Array.from(f.querySelector('#imagem')?.files || []);
             if (fotos.length > 5) {
-                document.getElementById('resultado').textContent = 'Você pode enviar no máximo 5 imagens no total.';
+                document.getElementById('statusFotosItem').textContent = 'Você pode enviar no máximo 5 imagens no total.';
+                document.getElementById('statusFotosItem').classList.add('erro');
                 return;
             }
             fotos.forEach(foto => fd.append('imagem', foto));
@@ -3013,7 +3013,9 @@ function avatarConexao(usuario) {
 
 // Cria prévias locais sem upload e libera as URLs temporárias ao trocar a seleção para não acumular imagens na memória.
 function prepararSeletoresFotos() {
+    prepararSelecaoFotosItem();
     document.querySelectorAll('input[type="file"]').forEach(campo => {
+        if (campo.closest('#formItem')) return;
         if (campo.dataset.previewPronto) return;
         campo.dataset.previewPronto = 'true';
         const area = document.createElement('div'); area.className = 'upload-selecao';
@@ -3055,6 +3057,74 @@ function prepararSeletoresFotos() {
         };
         campo.addEventListener('change', atualizarPrevia);
     });
+}
+
+// A câmera e a galeria alimentam uma única lista, para que a prévia e o limite reflitam o total real.
+function prepararSelecaoFotosItem() {
+    const formulario = document.getElementById('formItem');
+    const galeria = formulario?.querySelector('#imagem');
+    const camera = formulario?.querySelector('#imagemCamera');
+    const status = document.getElementById('statusFotosItem');
+    const area = document.getElementById('previsaoFotosItem');
+    if (!formulario || !galeria || !camera || !status || !area || formulario.dataset.selecaoFotosPronta) return;
+    formulario.dataset.selecaoFotosPronta = 'true';
+    let selecionadas = [];
+
+    const atualizarLista = arquivos => {
+        selecionadas = arquivos;
+        const transferencia = new DataTransfer();
+        arquivos.forEach(arquivo => transferencia.items.add(arquivo));
+        galeria.files = transferencia.files;
+        area.replaceChildren();
+        status.classList.remove('erro');
+        status.textContent = arquivos.length
+            ? `${arquivos.length} de 5 imagens selecionadas`
+            : 'Nenhuma imagem selecionada · até 5 fotos';
+
+        arquivos.forEach((arquivo, indice) => {
+            const miniatura = document.createElement('div');
+            miniatura.className = 'upload-miniatura-container';
+            const imagem = document.createElement('img');
+            imagem.className = 'upload-miniatura';
+            imagem.alt = `Prévia de ${arquivo.name}`;
+            imagem.src = URL.createObjectURL(arquivo);
+            imagem.addEventListener('load', () => URL.revokeObjectURL(imagem.src), { once: true });
+            const remover = document.createElement('button');
+            remover.type = 'button';
+            remover.className = 'upload-remover';
+            remover.setAttribute('aria-label', `Remover foto ${arquivo.name}`);
+            remover.textContent = '×';
+            remover.addEventListener('click', () => atualizarLista(selecionadas.filter((_, i) => i !== indice)));
+            miniatura.append(imagem, remover);
+            area.appendChild(miniatura);
+        });
+    };
+
+    const adicionarArquivos = campo => {
+        const novos = Array.from(campo.files || []);
+        campo.value = '';
+        if (!novos.length) return;
+        const atuais = selecionadas;
+        if (novos.some(arquivo => arquivo.size > 5 * 1024 * 1024)) {
+            status.textContent = 'Cada imagem deve ter no máximo 5 MB.';
+            status.classList.add('erro');
+            return;
+        }
+        if (novos.some(arquivo => !/\.(jpe?g|png|webp)$/i.test(arquivo.name))) {
+            status.textContent = 'Escolha imagens JPG, PNG ou WEBP.';
+            status.classList.add('erro');
+            return;
+        }
+        if (atuais.length + novos.length > 5) {
+            status.textContent = `Você já selecionou ${atuais.length} imagem(ns). O limite total é 5; remova alguma antes de adicionar mais.`;
+            status.classList.add('erro');
+            return;
+        }
+        atualizarLista([...atuais, ...novos]);
+    };
+
+    galeria.addEventListener('change', () => adicionarArquivos(galeria));
+    camera.addEventListener('change', () => adicionarArquivos(camera));
 }
 document.addEventListener('DOMContentLoaded', () => {
     prepararSeletoresFotos();

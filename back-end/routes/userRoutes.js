@@ -80,6 +80,12 @@ router.put(
     userController.atualizarFotoPerfil
 );
 
+router.delete(
+    "/perfil/foto",
+    verificarToken,
+    userController.removerFotoPerfil
+);
+
 router.get(
     "/perfil",
     verificarToken,

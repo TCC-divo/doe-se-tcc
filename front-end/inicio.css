@@ -844,7 +844,7 @@ body.home-page:not(.auth-page) {
     .hero-editorial-v2::after { background: linear-gradient(180deg, rgba(239,230,216,.82) 0%, rgba(239,230,216,.76) 28%, rgba(239,230,216,.62) 50%, rgba(239,230,216,.22) 76%, transparent 100%); }
     .editorial-v2 { min-height: 660px; }
     .editorial-v2-intro { position: relative; top: -32px; padding-block: 58px; }
-    .home-page main .editorial-v2 h1 { font-size: clamp(1.75rem, 7.25vw, 2.45rem); }
+    .home-page main .editorial-v2 h1 { font-size: clamp(2.35rem, 10vw, 3.25rem); white-space: normal; }
     .editorial-v2-titulo .inicio-rotulo { max-width: 32ch; margin-bottom: 14px; line-height: 1.45; }
     .editorial-v2-acoes .inicio-acoes { margin-top: 18px; gap: 10px; }
     .inicio-acoes { margin-top: 18px; }

@@ -122,6 +122,7 @@
                 <button type="submit" class="btn">
                   Atualizar foto
                 </button>
+                ${u.foto_perfil ? '<button type="button" id="removerFotoPerfil" class="btn secondary">Ficar sem foto</button>' : ''}
                 <div id="mensagemFotoPerfil"></div>
               </form>
             </div>
@@ -363,6 +364,33 @@
               mensagemFoto.className = "msg error";
             }
           });
+
+        document.getElementById("removerFotoPerfil")?.addEventListener("click", async evento => {
+          const botao = evento.currentTarget;
+          const mensagemFoto = document.getElementById("mensagemFotoPerfil");
+          botao.disabled = true;
+          try {
+            const resposta = await api("/usuarios/perfil/foto", {
+              method: "DELETE",
+              headers: authHeaders(false)
+            });
+            const usuarioSalvo = JSON.parse(sessionStorage.getItem("usuario") || "{}");
+            sessionStorage.setItem("usuario", JSON.stringify({ ...usuarioSalvo, foto_perfil: null }));
+            const semFoto = document.createElement("div");
+            semFoto.className = "foto-perfil-sem-imagem";
+            semFoto.setAttribute("aria-hidden", "true");
+            semFoto.innerHTML = '<ion-icon name="person-circle-outline"></ion-icon>';
+            document.querySelector(".perfil-foto-conteudo .foto-perfil-atual")?.replaceWith(semFoto);
+            botao.remove();
+            atualizarAvatar(document.querySelector('.doese-topbar .profile-link'), null, 'nav-avatar');
+            mensagemFoto.textContent = resposta.mensagem;
+            mensagemFoto.className = "msg";
+          } catch (erro) {
+            mensagemFoto.textContent = erro.message;
+            mensagemFoto.className = "msg error";
+            botao.disabled = false;
+          }
+        });
 
         document
           .getElementById("formAtualizarPerfil")

@@ -1538,6 +1538,33 @@ exports.atualizarFotoPerfil = (req, res) => {
     );
 };
 
+// A pessoa pode limpar a foto do perfil sem excluir a conta; o arquivo antigo só é apagado após salvar NULL.
+exports.removerFotoPerfil = (req, res) => {
+    userModel.buscarFotoPerfilPorId(req.usuario.id, (erroBusca, usuarios) => {
+        if (erroBusca) {
+            return res.status(500).json({ mensagem: "Erro ao verificar a foto atual." });
+        }
+        if (!usuarios || usuarios.length === 0) {
+            return res.status(404).json({ mensagem: "Usuário não encontrado." });
+        }
+
+        const fotoAnterior = usuarios[0].foto_perfil;
+        userModel.atualizarFotoPerfil(req.usuario.id, null, (erroAtualizacao) => {
+            if (erroAtualizacao) {
+                console.error("Erro ao remover foto de perfil:", erroAtualizacao);
+                return res.status(500).json({ mensagem: "Não foi possível remover a foto de perfil." });
+            }
+
+            if (fotoAnterior) {
+                removerImagens([{ caminho_imagem: fotoAnterior }]).catch(erro => {
+                    console.error("Erro ao remover arquivo da foto de perfil:", erro);
+                });
+            }
+            return res.status(200).json({ mensagem: "Foto de perfil removida. Seu perfil ficará sem foto.", foto_perfil: null });
+        });
+    });
+};
+
 // Os nomes dos arquivos precisam ser consultados antes de excluir a conta para permitir a limpeza posterior do disco.
 exports.excluirPerfil = (
     req,
