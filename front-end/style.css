@@ -1945,6 +1945,14 @@ body:not(.home-page) .minhas-solicitacoes-main.container { margin-top: calc(var(
 .doese-toast{position:fixed;z-index:10000;right:24px;bottom:24px;max-width:min(360px,calc(100vw - 32px));padding:16px 20px;background:#212121;color:#fff;border-left:4px solid #f45b00;border-radius:10px;box-shadow:0 8px 30px #0003;font-family:var(--fonte-principal);line-height:1.5}
 .doese-confirmacao{position:fixed;inset:0;margin:auto;border:1px solid #eaded2;border-radius:16px;padding:26px;max-width:min(420px,calc(100vw - 32px));color:#212121;background:#fff;box-shadow:0 12px 40px #0003;font-family:var(--fonte-principal)}
 .doese-confirmacao::backdrop{background:#20160dcc}.doese-confirmacao h2{font-size:1.25rem;margin:0 0 12px}.doese-confirmacao p{line-height:1.5;margin:0 0 24px}.doese-confirmacao div{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+.doese-confirmacao--perfil-foto { width: min(460px, calc(100vw - 32px)); max-width: 460px; padding: 30px clamp(22px, 5vw, 34px) 26px; border: 1px solid var(--doese-border, #cdbca8); border-radius: 20px; background: var(--doese-cream, #fffdf9); color: var(--doese-ink, #2f2a24); text-align: center; }
+.doese-confirmacao--perfil-foto::before { display: block; width: 50px; height: 5px; margin: 0 auto 20px; border-radius: 99px; background: var(--doese-primary, #f97316); content: ""; }
+.doese-confirmacao--perfil-foto::backdrop { background: rgba(47, 42, 36, .66); }
+.doese-confirmacao--perfil-foto h2 { margin-bottom: 10px; color: var(--doese-ink, #2f2a24); font-size: clamp(1.3rem, 4vw, 1.55rem); line-height: 1.2; }
+.doese-confirmacao--perfil-foto p { margin-bottom: 24px; color: var(--cor-secundaria, #5a4c3e); font-size: 15px; line-height: 1.6; }
+.doese-confirmacao--perfil-foto div { justify-content: center; gap: 10px; }
+.doese-confirmacao--perfil-foto div button { min-width: 132px; }
+@media (max-width: 480px) { .doese-confirmacao--perfil-foto { padding: 26px 20px 22px; } .doese-confirmacao--perfil-foto div { flex-direction: column-reverse; } .doese-confirmacao--perfil-foto div button { width: 100%; } }
 @media(max-width:600px){.doese-toast{right:16px;bottom:16px}}
 
 /* Fundamentos visuais compartilhados do Doe-se. */

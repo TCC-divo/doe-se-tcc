@@ -381,7 +381,15 @@
         perfilContainer.addEventListener("click", async evento => {
           const botao = evento.target.closest(".foto-perfil-remover");
           if (!botao) return;
-          if (!window.confirm("Remover a foto de perfil?")) return;
+          const confirmouRemocao = await confirmarAcao(
+            "Sua foto será removida do perfil. Você poderá adicionar outra quando quiser.",
+            {
+              titulo: "Remover foto de perfil?",
+              confirmar: "Remover foto",
+              classe: "doese-confirmacao--perfil-foto"
+            }
+          );
+          if (!confirmouRemocao) return;
           const mensagemFoto = document.getElementById("mensagemFotoPerfil");
           botao.disabled = true;
           try {

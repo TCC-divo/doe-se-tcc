@@ -31,6 +31,7 @@ function confirmarAcao(mensagem, opcoes = {}) {
     return new Promise(resolve => {
         const dialogo = document.createElement('dialog');
         dialogo.className = 'doese-confirmacao';
+        if (opcoes.classe) dialogo.classList.add(opcoes.classe);
         dialogo.setAttribute('aria-labelledby', 'doese-confirmacao-titulo');
         dialogo.innerHTML = '<h2 id="doese-confirmacao-titulo">Confirmar ação</h2><p></p><div><button type="button" class="btn secondary" data-cancelar>Cancelar</button><button type="button" class="btn" data-confirmar>Confirmar</button></div>';
         dialogo.querySelector('p').textContent = String(mensagem);
