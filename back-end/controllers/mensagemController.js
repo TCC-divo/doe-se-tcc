@@ -21,90 +21,19 @@ exports.enviarMensagem = (req, res) => {
         });
     }
 
-    if (process.env.DOE_SE_SEGURANCA_CHAT === '1') {
-        return mensagemModel.criarMensagemProtegida(conversaId, usuarioId, mensagem).then(result => {
-            notificacaoModel.criarLembreteStatus(conversaId, usuarioId, erro => {
-                if (erro) console.error('Erro ao criar lembrete de status:', erro);
-                req.app.get('io')?.to(`conversa_${conversaId}`).emit('nova_mensagem', {
-                    id: result.insertId, conversa_id: Number(conversaId), remetente_id: usuarioId, mensagem
-                });
-                return res.status(201).json({ mensagem: 'Mensagem enviada com sucesso!', id: result.insertId });
+    return mensagemModel.criarMensagemProtegida(conversaId, usuarioId, mensagem).then(result => {
+        notificacaoModel.criarLembreteStatus(conversaId, usuarioId, erro => {
+            if (erro) console.error('Erro ao criar lembrete de status:', erro);
+            req.app.get('io')?.to(`conversa_${conversaId}`).emit('nova_mensagem', {
+                id: result.insertId, conversa_id: Number(conversaId), remetente_id: usuarioId, mensagem
             });
-        }).catch(erro => {
-            if (erro.status) return res.status(erro.status).json({ mensagem: erro.message });
-            console.error('Erro ao enviar mensagem:', erro);
-            return res.status(500).json({ mensagem: 'Erro ao enviar mensagem.' });
+            return res.status(201).json({ mensagem: 'Mensagem enviada com sucesso!', id: result.insertId });
         });
-    }
-
-    mensagemModel.verificarParticipante(
-        conversaId,
-        usuarioId,
-        (err, conversas) => {
-            if (err) {
-                console.error("Erro ao verificar conversa:", err);
-                return res.status(500).json({
-                    mensagem: "Erro ao verificar conversa."
-                });
-            }
-
-            if (!conversas || conversas.length === 0) {
-                return res.status(404).json({
-                    mensagem: "Conversa não encontrada ou você não participa dela."
-                });
-            }
-
-            mensagemModel.criarMensagem(
-                conversaId,
-                usuarioId,
-                mensagem,
-                (err, result) => {
-                    if (err) {
-                        console.error("Erro ao criar mensagem:", err);
-                        return res.status(500).json({
-                            mensagem: "Erro ao enviar mensagem."
-                        });
-                    }
-
-                    notificacaoModel.criarLembreteStatus(
-                        conversaId,
-                        usuarioId,
-                        erroNotificacao => {
-                            if (erroNotificacao) {
-                                console.error(
-                                    "Erro ao criar lembrete de status:",
-                                    erroNotificacao
-                                );
-                            }
-
-                            // atualização em tempo real
-
-                            const io = req.app.get("io");
-
-                            if (io) {
-                                io.to(
-                                    `conversa_${conversaId}`
-                                ).emit(
-                                    "nova_mensagem",
-                                    {
-                                        id: result.insertId,
-                                        conversa_id: Number(conversaId),
-                                        remetente_id: usuarioId,
-                                        mensagem: mensagem
-                                    }
-                                );
-                            }
-
-                            return res.status(201).json({
-                                mensagem: "Mensagem enviada com sucesso!",
-                                id: result.insertId
-                            });
-                        }
-                    );
-                }
-            );
-        }
-    );
+    }).catch(erro => {
+        if (erro.status) return res.status(erro.status).json({ mensagem: erro.message });
+        console.error('Erro ao enviar mensagem:', erro);
+        return res.status(500).json({ mensagem: 'Erro ao enviar mensagem.' });
+    });
 };
 
 exports.listarMensagens = (req, res) => {

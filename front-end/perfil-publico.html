@@ -126,10 +126,18 @@
                         </div>
                     </div>
 
-                    ${token() && !ehProprioPerfil
+                    ${!ehProprioPerfil
                         ? `
-                            <div class="perfil-seguranca-acoes"><button id="denunciarPerfil" class="denuncia-icone-botao" type="button" aria-label="Denunciar perfil" title="Denunciar perfil" aria-haspopup="dialog" aria-controls="denunciaPerfilDialog">${iconeNavegacao('bandeira')}</button><button id="bloquearPerfil" class="denuncia-icone-botao" type="button" aria-label="Bloquear usuário" title="Bloquear usuário" hidden><svg class="topbar-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 11-5M16 16l5 5m0-5-5 5"/></svg></button></div>
-                            <dialog id="denunciaPerfilDialog" class="denuncia-dialog" aria-labelledby="tituloDenunciaPerfil">
+                            <div class="perfil-seguranca-menu item-denuncia-menu">
+                                <button id="botaoMenuSegurancaPerfil" class="item-denuncia-menu-botao" type="button" aria-label="Abrir opções do usuário" title="Mais opções" aria-expanded="false" aria-controls="opcoesSegurancaPerfil">
+                                    <ion-icon name="ellipsis-vertical" aria-hidden="true"></ion-icon>
+                                </button>
+                                <div id="opcoesSegurancaPerfil" class="item-denuncia-opcoes" role="group" aria-label="Opções do perfil" hidden>
+                                    <button id="denunciarPerfil" type="button" ${token() ? 'aria-haspopup="dialog" aria-controls="denunciaPerfilDialog"' : ''}><ion-icon name="flag-outline" aria-hidden="true"></ion-icon>Denunciar usuário</button>
+                                    <button id="bloquearPerfil" type="button"><ion-icon name="person-remove-outline" aria-hidden="true"></ion-icon><span>Bloquear usuário</span></button>
+                                </div>
+                            </div>
+                            ${token() ? `<dialog id="denunciaPerfilDialog" class="denuncia-dialog" aria-labelledby="tituloDenunciaPerfil">
                                 <div class="item-denuncia-form-cabecalho">
                                     <h2 id="tituloDenunciaPerfil">${iconeNavegacao('bandeira')} Denunciar perfil</h2>
                                     <button id="fecharDenunciaPerfil" type="button" class="item-denuncia-fechar" aria-label="Fechar denúncia">&times;</button>
@@ -179,7 +187,7 @@
                                     </button>
                                 </form>
                                 <p class="denuncia-status" role="status"></p>
-                            </dialog>
+                            </dialog>` : ''}
                         `
                         : ""
                     }
@@ -382,37 +390,73 @@
                     }
                 });
 
+                const menuSegurancaPerfil = container.querySelector('.perfil-seguranca-menu');
+                const botaoMenuSegurancaPerfil = container.querySelector('#botaoMenuSegurancaPerfil');
+                const opcoesSegurancaPerfil = container.querySelector('#opcoesSegurancaPerfil');
                 const denunciarPerfil = container.querySelector('#denunciarPerfil');
-                if (denunciarPerfil) {
-                    const painelDenuncia = container.querySelector('#denunciaPerfilDialog');
-                    container.querySelector('.perfil-publico-cabecalho').appendChild(container.querySelector('.perfil-seguranca-acoes'));
-                    const bloquearPerfil = container.querySelector('#bloquearPerfil');
+                const bloquearPerfil = container.querySelector('#bloquearPerfil');
+                const painelDenuncia = container.querySelector('#denunciaPerfilDialog');
+                if (menuSegurancaPerfil && botaoMenuSegurancaPerfil && opcoesSegurancaPerfil) {
+                    container.querySelector('.perfil-publico-cabecalho').appendChild(menuSegurancaPerfil);
+                    const fecharMenuSeguranca = (devolverFoco = false) => {
+                        opcoesSegurancaPerfil.hidden = true;
+                        botaoMenuSegurancaPerfil.setAttribute('aria-expanded', 'false');
+                        if (devolverFoco) botaoMenuSegurancaPerfil.focus();
+                    };
+                    const irParaLoginComRetorno = () => {
+                        location.href = urlLogin(`perfil-publico.html?id=${encodeURIComponent(perfil.id)}`);
+                    };
                     let bloqueadoPorMim = false;
+                    const atualizarRotuloBloqueio = () => {
+                        bloquearPerfil.innerHTML = `<ion-icon name="${bloqueadoPorMim ? 'person-add-outline' : 'person-remove-outline'}" aria-hidden="true"></ion-icon><span>${bloqueadoPorMim ? 'Desbloquear usuário' : 'Bloquear usuário'}</span>`;
+                    };
                     const atualizarBloqueio = async () => {
                         try {
                             const estado = await window.bloqueioPessoal.consultar(perfil.id);
-                            bloqueadoPorMim = estado.bloqueado_por_mim;
-                            bloquearPerfil.title = bloqueadoPorMim ? 'Desbloquear usuário' : 'Bloquear usuário';
-                            bloquearPerfil.setAttribute('aria-label', bloquearPerfil.title);
-                            bloquearPerfil.innerHTML = bloqueadoPorMim
-                                ? '<svg class="topbar-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 11-5m2 4 2 2 5-5"/></svg>'
-                                : '<svg class="topbar-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 11-5m3 2 5 5m0-5-5 5"/></svg>';
-                            bloquearPerfil.hidden = false;
-                        } catch { bloquearPerfil.hidden = true; }
+                            bloqueadoPorMim = Boolean(estado.bloqueado_por_mim);
+                        } catch {
+                            // A falha da consulta não deve esconder a ação; o envio apresentará o erro real, se houver.
+                            bloqueadoPorMim = false;
+                        }
+                        atualizarRotuloBloqueio();
                     };
-                    bloquearPerfil.addEventListener('click', async () => {
-                        bloquearPerfil.disabled = true;
-                        try { if (await window.bloqueioPessoal.alterar(perfil.id, bloqueadoPorMim)) await atualizarBloqueio(); }
-                        catch (erro) { avisar(erro.message); }
-                        finally { bloquearPerfil.disabled = false; bloquearPerfil.focus(); }
+
+                    botaoMenuSegurancaPerfil.addEventListener('click', () => {
+                        const abrir = opcoesSegurancaPerfil.hidden;
+                        opcoesSegurancaPerfil.hidden = !abrir;
+                        botaoMenuSegurancaPerfil.setAttribute('aria-expanded', String(abrir));
+                        if (abrir) denunciarPerfil?.focus();
                     });
-                    document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarBloqueio(); });
-                    window.addEventListener('pageshow', atualizarBloqueio);
-                    await atualizarBloqueio();
-                    denunciarPerfil.addEventListener('click', () => {
+                    document.addEventListener('click', evento => {
+                        if (!menuSegurancaPerfil.contains(evento.target) && !opcoesSegurancaPerfil.hidden) fecharMenuSeguranca();
+                    });
+                    document.addEventListener('keydown', evento => {
+                        if (evento.key === 'Escape' && !opcoesSegurancaPerfil.hidden) fecharMenuSeguranca(true);
+                    });
+                    denunciarPerfil?.addEventListener('click', () => {
+                        fecharMenuSeguranca();
+                        if (!token()) return irParaLoginComRetorno();
                         if (prepararFormularioDenuncia(painelDenuncia)) painelDenuncia.showModal();
                     });
-                    painelDenuncia.querySelector('#fecharDenunciaPerfil').addEventListener('click', () => painelDenuncia.close());
+                    bloquearPerfil.addEventListener('click', async () => {
+                        fecharMenuSeguranca();
+                        if (!token()) return irParaLoginComRetorno();
+                        bloquearPerfil.disabled = true;
+                        try {
+                            if (await window.bloqueioPessoal.alterar(perfil.id, bloqueadoPorMim)) await atualizarBloqueio();
+                        } catch (erro) {
+                            avisar(erro.message);
+                        } finally {
+                            bloquearPerfil.disabled = false;
+                            botaoMenuSegurancaPerfil.focus();
+                        }
+                    });
+                    if (token()) {
+                        document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarBloqueio(); });
+                        window.addEventListener('pageshow', atualizarBloqueio);
+                        await atualizarBloqueio();
+                    } else atualizarRotuloBloqueio();
+                    painelDenuncia?.querySelector('#fecharDenunciaPerfil')?.addEventListener('click', () => painelDenuncia.close());
                 }
                 document
                     .getElementById("formDenunciaUsuario")
