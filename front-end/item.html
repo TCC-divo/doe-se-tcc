@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Item | Doe-se</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="description" content="Veja fotos, estado e localização de itens gratuitos para doação. Converse com quem publicou e combine a retirada pelo Doe-se.">
+  <link rel="stylesheet" href="style.css?v=20261125-cls-meta">
     <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
 </head>
 <body class="topbar-padrao">
@@ -12,8 +13,19 @@
 
   <main class="container">
     <!-- item() monta anúncio, galeria e perguntas neste contêiner depois de consultar /itens/:id. -->
-    <section id="item" class="detail">
-      Carregando...
+    <section id="item" class="detail item-loading" aria-busy="true" aria-live="polite">
+      <div class="item-loading-skeleton" aria-hidden="true">
+        <div class="item-loading-breadcrumb"></div>
+        <div class="item-loading-main">
+          <div class="item-loading-image"></div>
+          <div class="item-loading-information">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="item-loading-section"><span></span><span></span></div>
+        <div class="item-loading-section item-loading-related"><span></span><span></span></div>
+      </div>
+      <p class="sr-only">Carregando os detalhes do item...</p>
     </section>
   </main>
 
@@ -40,7 +52,7 @@
   </dialog>
 
     <script src="config.js"></script>
-    <script src="script.js?v=20261117-solicitacao"></script>
+    <script src="script.js?v=20261125-cls-meta"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       renderNav();

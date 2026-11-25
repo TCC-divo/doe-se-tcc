@@ -1328,6 +1328,14 @@ async function item() {
                 { headers: authHeaders(false) }
             );
 
+        document.title = `${i.titulo} | Doe-se`;
+        const metaDescription = document.querySelector('meta[name="description"]');
+        if (metaDescription) {
+            metaDescription.content = `Veja ${i.titulo} para doação no Doe-se. ${i.descricao || 'Confira fotos, estado e localização e combine a retirada com quem publicou.'}`
+                .replace(/\s+/g, ' ')
+                .slice(0, 160);
+        }
+
         const usuario =
             JSON.parse(
                 sessionStorage.getItem(
@@ -1627,6 +1635,8 @@ async function item() {
 
             </div>
         `;
+        el.setAttribute('aria-busy', 'false');
+        el.classList.remove('item-loading');
 
         await comentarios(id);
         carregarRecomendacoesItem(i);
@@ -1819,6 +1829,8 @@ async function item() {
 
     } catch (e) {
 
+        el.setAttribute('aria-busy', 'false');
+        el.classList.remove('item-loading');
         el.innerHTML =
             '<p class="msg error">' +
             esc(e.message) +
