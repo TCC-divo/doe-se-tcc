@@ -20,6 +20,10 @@ const userModel = require("./models/userModel");
 const app = express();
 const server = http.createServer(app);
 
+// O Render recebe as conexões por um proxy; confia no salto encaminhado para
+// que req.ip usado pelos limitadores represente o IP do visitante.
+app.set("trust proxy", 1);
+
 // Evita revelar Express nos cabeçalhos de resposta.
 app.disable("x-powered-by");
 
