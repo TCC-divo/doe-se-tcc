@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Perfil | Doe-se</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=usuarios-bloqueados-20261125">
     <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
 </head>
 <body class="configuracoes-page-body topbar-padrao">
@@ -28,7 +28,7 @@
   </main>
 
     <script src="config.js"></script>
-    <script src="script.js"></script>
+    <script src="script.js?v=usuarios-bloqueados-20261125"></script>
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
       renderNav();
@@ -47,6 +47,42 @@
       }
 
       const perfilContainer = document.getElementById("perfil");
+
+      async function carregarUsuariosBloqueados() {
+        const listaBloqueios = document.getElementById("listaUsuariosBloqueados");
+        const mensagemBloqueios = document.getElementById("mensagemUsuariosBloqueados");
+        if (!listaBloqueios || !mensagemBloqueios) return;
+
+        mensagemBloqueios.textContent = "Carregando pessoas bloqueadas…";
+        mensagemBloqueios.className = "small";
+        try {
+          const usuarios = await api("/bloqueios", { headers: authHeaders(false) });
+          if (!usuarios.length) {
+            listaBloqueios.innerHTML = "";
+            mensagemBloqueios.textContent = "Você ainda não bloqueou ninguém.";
+            return;
+          }
+
+          mensagemBloqueios.textContent = `${usuarios.length} ${usuarios.length === 1 ? "pessoa bloqueada" : "pessoas bloqueadas"}. Você pode desbloquear alguém quando quiser.`;
+          listaBloqueios.innerHTML = usuarios.map(usuario => {
+            const avatar = usuario.foto_perfil
+              ? `<img class="usuario-bloqueado-avatar" src="${API}/uploads/${encodeURIComponent(usuario.foto_perfil)}" alt="">`
+              : `<span class="usuario-bloqueado-avatar usuario-bloqueado-avatar--vazio" aria-hidden="true"><ion-icon name="person-outline"></ion-icon></span>`;
+            return `
+              <article class="usuario-bloqueado-item" data-usuario-id="${Number(usuario.id)}">
+                <div class="usuario-bloqueado-identidade">
+                  ${avatar}
+                  <div><strong>${esc(usuario.nome || "Usuário")}</strong><span>@${esc(usuario.username || `usuario_${usuario.id}`)}</span></div>
+                </div>
+                <button type="button" class="btn secondary usuario-bloqueado-desbloquear" data-desbloquear-usuario="${Number(usuario.id)}">Desbloquear</button>
+              </article>
+            `;
+          }).join("");
+        } catch (erro) {
+          mensagemBloqueios.textContent = erro.message || "Não foi possível carregar as pessoas bloqueadas.";
+          mensagemBloqueios.className = "msg error";
+        }
+      }
 
       try {
         const u = await api("/usuarios/perfil", {
@@ -227,6 +263,11 @@
             <div id="enderecosSalvos">Carregando locais…</div>
           </section>
           ${resumoAvaliacoes}
+          <section class="config-card config-bloqueios-card">
+            <div class="config-card-heading"><div><h2>Pessoas bloqueadas</h2><p>Gerencie quem pode interagir com você no Doe-se.</p></div></div>
+            <p id="mensagemUsuariosBloqueados" class="small" aria-live="polite">Carregando pessoas bloqueadas…</p>
+            <div id="listaUsuariosBloqueados" class="lista-usuarios-bloqueados"></div>
+          </section>
           <section class="config-card config-senha-card">
             <div class="config-card-heading"><div><h2>Alterar senha</h2><p>Use uma senha forte para manter sua conta segura.</p></div></div>
             <form id="formAlterarSenha">
@@ -258,7 +299,28 @@
             <div id="mensagemExcluirConta"></div>
           </section>
         `;
+        carregarUsuariosBloqueados();
         carregarEnderecosUI();
+
+        document.getElementById("listaUsuariosBloqueados").addEventListener("click", async evento => {
+          const botao = evento.target.closest("[data-desbloquear-usuario]");
+          if (!botao) return;
+          const usuarioId = Number(botao.dataset.desbloquearUsuario);
+          botao.disabled = true;
+          try {
+            const estado = await window.bloqueioPessoal.alterar(usuarioId, true);
+            if (!estado) {
+              botao.disabled = false;
+              return;
+            }
+            botao.closest(".usuario-bloqueado-item")?.remove();
+            carregarUsuariosBloqueados();
+          } catch (erro) {
+            avisar(erro.message || "Não foi possível desbloquear esta pessoa.");
+            botao.disabled = false;
+          }
+        });
+
         if (location.hash === "#enderecos") {
           document.getElementById("enderecos").scrollIntoView({behavior: "instant", block: "start"});
         }

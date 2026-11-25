@@ -5,6 +5,23 @@ const bloqueios = require('../services/bloqueioService');
 const router = express.Router();
 router.use(autenticar);
 
+// Lista apenas os bloqueios criados pela conta autenticada; não aceita um ID de dono pela URL.
+router.get('/', async (req, res) => {
+    try {
+        const [usuarios] = await db.promise().query(`
+            SELECT u.id, u.nome, u.username, u.foto_perfil
+            FROM bloqueios_usuarios b
+            INNER JOIN usuarios u ON u.id = b.bloqueado_id
+            WHERE b.bloqueador_id = ?
+            ORDER BY u.nome, u.id
+        `, [req.usuario.id]);
+        return res.json(usuarios);
+    } catch (erro) {
+        console.error('Erro ao listar usuários bloqueados:', erro);
+        return res.status(500).json({ mensagem: 'Não foi possível carregar os usuários bloqueados.' });
+    }
+});
+
 router.use('/:id', (req, res, next) => {
     const id = Number(req.params.id);
     if (!Number.isSafeInteger(id) || id <= 0 || id === Number(req.usuario.id)) return res.status(400).json({ mensagem: 'Usuário inválido.' });

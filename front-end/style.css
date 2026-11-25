@@ -1422,6 +1422,15 @@ main h2 { font-size: clamp(23px, 2.7vw, 36px); }
 .config-dados-lista > div:last-child { border-bottom: 0; }
 .config-dados-lista dt { width: 110px; flex-shrink: 0; color: #81776d; font-size: 13px; }
 .config-dados-lista dd { margin: 0; color: #332f2b; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.lista-usuarios-bloqueados { display: grid; gap: 10px; }
+.usuario-bloqueado-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 14px; border: 1px solid #eee5da; border-radius: 12px; background: #fffdfa; }
+.usuario-bloqueado-identidade { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.usuario-bloqueado-avatar { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; border: 2px solid #fff0e5; border-radius: 50%; object-fit: cover; color: var(--laranja-cta); background: #fce6d5; }
+.usuario-bloqueado-avatar--vazio ion-icon { font-size: 25px; }
+.usuario-bloqueado-identidade > div { display: grid; gap: 3px; min-width: 0; }
+.usuario-bloqueado-identidade strong, .usuario-bloqueado-identidade span { overflow-wrap: anywhere; }
+.usuario-bloqueado-identidade span { color: #716a61; font-size: 13px; }
+.usuario-bloqueado-desbloquear { flex: 0 0 auto; }
 .configuracoes-page-body .config-avaliacoes-card > p, .configuracoes-page-body .config-sessao-card > p, .configuracoes-page-body .config-excluir-card > p { margin: 0 0 12px; color: #716a61; font-size: 13px; line-height: 1.6; }
 .configuracoes-page-body .config-avaliacoes-card article { margin-top: 12px; padding: 13px; border: 1px solid #f0e8df; border-radius: 10px; background: #fffdfa; }
 .configuracoes-page-body .config-avaliacoes-card article p { margin: 0 0 5px; font-size: 13px; line-height: 1.55; }
@@ -1438,6 +1447,8 @@ main h2 { font-size: clamp(23px, 2.7vw, 36px); }
     .configuracoes-page-body .perfil-foto-conteudo { flex-direction: column; }
     .config-dados-lista > div { display: block; }
     .config-dados-lista dt { width: auto; margin-bottom: 4px; }
+    .usuario-bloqueado-item { align-items: flex-start; flex-direction: column; }
+    .usuario-bloqueado-desbloquear { width: 100%; }
 }
 
 /* Menu lateral de categorias */
