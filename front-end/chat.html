@@ -7,7 +7,7 @@
     <title>Chat | Doe-se</title>
 
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="conversas.css">
+    <link rel="stylesheet" href="conversas.css?v=chat-profile-link-20261128">
     <link rel="icon" href="uploads/simbolo-doese-transparente.png" type="image/png">
 </head>
 
@@ -20,7 +20,7 @@
             <a class="chat-voltar" href="conversas.html" aria-label="Voltar às conversas">←</a>
             <span id="chatAvatar" class="chat-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 7a7 7 0 0 1 14 0v1H5v-1Z"/></svg></span>
             <div class="chat-identidade">
-                <h1 id="chatNome">Conversa</h1>
+                <h1><a id="chatNome" aria-label="Abrir perfil público">Conversa</a></h1>
                 <a id="chatItem" hidden></a>
             </div>
             <details class="chat-seguranca" id="menuSeguranca" hidden>
@@ -85,7 +85,7 @@
     </script>
 
     <!-- O módulo mantém as variáveis do chat separadas das globais de script.js e usa seus auxiliares compartilhados. -->
-    <script type="module" src="chat.js"></script>
+    <script type="module" src="chat.js?v=chat-profile-link-20261128"></script>
 
 </body>
 </html>

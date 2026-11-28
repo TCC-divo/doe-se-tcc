@@ -224,7 +224,20 @@ function preencherCabecalho(conversa) {
         outroUsuarioId = Number(conversa.outro_usuario_id);
         atualizarBloqueioChat();
     }
-    document.getElementById('chatNome').textContent = conversa.outro_usuario_nome || 'Conversa';
+    const nomeUsuario = document.getElementById('chatNome');
+    const outroUsuarioIdAtual = Number(conversa.outro_usuario_id);
+    nomeUsuario.textContent = conversa.outro_usuario_nome || 'Conversa';
+    if (Number.isSafeInteger(outroUsuarioIdAtual) && outroUsuarioIdAtual > 0) {
+        nomeUsuario.href = 'perfil-publico.html?id=' + encodeURIComponent(outroUsuarioIdAtual);
+        nomeUsuario.target = window.self !== window.top ? '_top' : '_self';
+        nomeUsuario.title = 'Ver perfil de ' + (conversa.outro_usuario_nome || 'esta pessoa');
+        nomeUsuario.setAttribute('aria-label', 'Abrir perfil público de ' + (conversa.outro_usuario_nome || 'esta pessoa'));
+    } else {
+        nomeUsuario.removeAttribute('href');
+        nomeUsuario.removeAttribute('target');
+        nomeUsuario.removeAttribute('title');
+        nomeUsuario.setAttribute('aria-label', 'Perfil indisponível');
+    }
     const item = document.getElementById('chatItem');
     if (conversa.item_id && conversa.item_titulo) {
         item.href = 'item.html?id=' + encodeURIComponent(conversa.item_id);
