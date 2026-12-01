@@ -19,6 +19,16 @@ CREATE TABLE `avaliacoes` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+CREATE TABLE `bloqueios_usuarios` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `bloqueador_id` int(11) NOT NULL,
+  `bloqueado_id` int(11) NOT NULL,
+  `criado_em` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_bloqueio_direcional` (`bloqueador_id`,`bloqueado_id`),
+  CONSTRAINT `chk_bloqueio_distinto` CHECK (`bloqueador_id` <> `bloqueado_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 CREATE TABLE `categorias` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `nome` varchar(100) NOT NULL,
@@ -48,11 +58,13 @@ CREATE TABLE `conversas` (
 CREATE TABLE `denuncias` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `usuario_id` int(11) NOT NULL,
-  `tipo` enum('item proibido ou inadequado','violação de dados','pratica de coerção','conteúdo inadequado','não cumpriu o combinado') NOT NULL,
-  `tipo_referencia` enum('usuario','item','comentario','mensagem') NOT NULL,
+  `tipo` enum('item proibido ou inadequado','violação de dados','pratica de coerção','conteúdo inadequado','não cumpriu o combinado','assédio ou ameaças','linguagem ofensiva','tentativa de golpe','compartilhamento indevido de dados pessoais','comportamento inadequado','outro motivo') NOT NULL,
+  `tipo_referencia` enum('usuario','item','comentario','mensagem','conversa') NOT NULL,
   `referencia_id` int(11) NOT NULL,
+  `denunciado_id` int(11) DEFAULT NULL,
   `motivo` text NOT NULL,
   `status` enum('pendente','em análise','resolvida','rejeitada') NOT NULL DEFAULT 'pendente',
+  `criado_em` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -322,7 +334,12 @@ ALTER TABLE `conversas`
   ADD CONSTRAINT `fk_conversas_item` FOREIGN KEY (`item_id`) REFERENCES `itens` (`id`) ON DELETE CASCADE;
 
 ALTER TABLE `denuncias`
-  ADD CONSTRAINT `fk_denuncias_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `fk_denuncias_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_denuncias_denunciado` FOREIGN KEY (`denunciado_id`) REFERENCES `usuarios` (`id`) ON DELETE SET NULL;
+
+ALTER TABLE `bloqueios_usuarios`
+  ADD CONSTRAINT `fk_bloqueador` FOREIGN KEY (`bloqueador_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_bloqueado` FOREIGN KEY (`bloqueado_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE;
 
 ALTER TABLE `enderecos`
   ADD CONSTRAINT `enderecos_ibfk_1` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE;
@@ -361,27 +378,3 @@ ALTER TABLE `solicitacoes`
 
 ALTER TABLE `verificacoes_email`
   ADD CONSTRAINT `fk_verificacoes_email_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE;
-
-
--- Estrutura incremental para bloqueios pessoais e denúncias de conversa.
-CREATE TABLE bloqueios_usuarios (
-  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  bloqueador_id INT NOT NULL,
-  bloqueado_id INT NOT NULL,
-  criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT uq_bloqueio_direcional UNIQUE (bloqueador_id, bloqueado_id),
-  CONSTRAINT chk_bloqueio_distinto CHECK (bloqueador_id <> bloqueado_id),
-  CONSTRAINT fk_bloqueador FOREIGN KEY (bloqueador_id) REFERENCES usuarios(id) ON DELETE CASCADE,
-  CONSTRAINT fk_bloqueado FOREIGN KEY (bloqueado_id) REFERENCES usuarios(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
-ALTER TABLE denuncias
-  MODIFY tipo ENUM('item proibido ou inadequado','violação de dados','pratica de coerção','conteúdo inadequado','não cumpriu o combinado','assédio ou ameaças','linguagem ofensiva','tentativa de golpe','compartilhamento indevido de dados pessoais','comportamento inadequado','outro motivo') NOT NULL,
-  MODIFY tipo_referencia ENUM('usuario','item','comentario','mensagem','conversa') NOT NULL;
-
--- TiDB exige a coluna existente antes de criar a chave estrangeira.
-ALTER TABLE denuncias ADD COLUMN denunciado_id INT DEFAULT NULL;
-ALTER TABLE denuncias ADD COLUMN criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
-ALTER TABLE denuncias
-  ADD CONSTRAINT fk_denuncias_denunciado
-  FOREIGN KEY (denunciado_id) REFERENCES usuarios(id) ON DELETE SET NULL;
